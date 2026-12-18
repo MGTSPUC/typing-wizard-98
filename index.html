@@ -335,6 +335,31 @@ input::placeholder{font-size:16px}.entry{padding:1px 8px;gap:6px}
 .mixMaster input{accent-color:navy;width:16px;height:16px}
 @media(max-width:420px){.mixSliders{padding:4px}.mixRow{font-size:14px;gap:3px;grid-template-columns:5.7em minmax(50px,1fr) 3em}}
 
+#chargePanel{position:relative;z-index:3;width:min(96%,820px);align-self:end;color:#fff;text-shadow:1px 2px #110e28}
+#chargeWords{width:min(100%,calc(var(--count) * 265px));margin:auto;display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:clamp(6px,1.3vw,19px)}
+.rune{--edgeColor:#ffb559;--light:#ffdd9c;--dark:#4b2440;min-width:0;background:#191531fa;border:2px solid var(--edgeColor);box-shadow:0 0 0 2px #0c0621,0 5px #0c062188,inset 0 2px #ffffff2e;padding:clamp(4px,1cqh,10px) clamp(5px,1vw,13px)}
+.rune:nth-child(2){--edgeColor:#bd97ff;--light:#f5ddff;--dark:#392665}
+.rune:nth-child(3){--edgeColor:#62deff;--light:#b9f4ff;--dark:#17375c}
+.runeHead,#chargeCaption{display:flex;align-items:center;font-weight:bold;gap:7px;color:var(--light);font-size:clamp(13px,2.5cqh,16px)}
+.runeHead strong{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.runeHead i{background:var(--edgeColor);width:9px;height:9px;transform:rotate(45deg);box-shadow:inset 2px 2px #fffa}
+.runeLabel{color:white;font:700 clamp(19px,min(4.6cqh,3.3vw),33px)/1.55 Tahoma,"Leelawadee UI",sans-serif;white-space:nowrap;text-align:center;margin:2px 0 4px}
+.runeTrack{height:clamp(6px,1.5cqh,12px);background:var(--dark);box-shadow:0 0 0 2px #09071a}
+.runeTrack div{height:100%;transform-origin:left;background:linear-gradient(var(--light) 0 30%,var(--edgeColor) 30% 80%,#0002 80%),var(--edgeColor)}
+.rune.matching{border-color:#ffe65b;background:#352950;box-shadow:0 0 0 2px #0b0818,0 0 11px #ffe65b}
+.runeLabel span{color:#ffe65b}
+#chargePanel .rune.urgent{--edgeColor:#ff4b5f;--light:#ff9b91;--dark:#541a36;border-color:#ff5369}
+#chargePanel .rune.blocked{--edgeColor:#55dfab;--light:#a0ffda;--dark:#1b543b;background:#0c322ff0}
+.blocked .runeLabel{color:#83e6bd}
+.spent .runeLabel{opacity:.2}
+#chargeCaption{margin:clamp(4px,1.5cqh,12px) auto 0;width:fit-content;max-width:100%;color:#fcf5e0;background:#0c0925e6;padding:2px 12px;gap:10px;font-size:clamp(13px,2.7cqh,17px)}
+#chargeSet{color:#ffca69;border-right:1px solid #998494;padding-right:10px}
+.wordShot{position:absolute;left:0;top:0;z-index:5;padding:3px 14px;font:bold clamp(18px,3vw,32px) Tahoma;color:white;background:#c91637;border:3px solid #ffca5a;box-shadow:0 -5px 0 #ff6033,0 -11px 16px #ff784a;text-shadow:2px 2px #7d0419;white-space:nowrap}
+#practiceMode{width:100%;padding:6px;margin:4px 0 8px}
+@media(max-width:530px){.runeHead span{display:none}.runeHead{justify-content:center;font-size:12px}.runeHead strong{margin:0}.rune{padding:3px}.runeLabel{font-size:18px}#chargeWords{gap:5px}}
+@container(max-height:335px){#chargeCaption{display:none}.rune{padding:2px 6px}.runeLabel{font-size:17px;line-height:1.35;margin:0 0 3px}.runeHead{font-size:12px}#boss:has(#chargePanel:not([hidden])){padding-bottom:26cqh}}
+@container(max-height:220px){.runeHead span{display:none}.runeHead{float:right}.runeHead i{display:none}.runeLabel{font-size:15px}.runeTrack{clear:both;height:4px}}
+
 #onlineBtn{display:flex;align-items:center;gap:5px;margin-left:auto;font-weight:bold;color:#000069}
 #onlineBtn:hover,#onlineBtn:focus{background:#000080;color:#fff}
 #checkpoint{width:max-content;margin:0 auto 12px;padding:3px 16px}
@@ -383,7 +408,7 @@ input::placeholder{font-size:16px}.entry{padding:1px 8px;gap:6px}
 <section id="boss" aria-label="การต่อสู้กับบอส" hidden>
 <div class="bossTop"><div class="bossLabel"><b id="bossName"></b><span id="bossLife"></span></div><div id="bossRail"><div id="bossBar"></div></div></div>
 <div id="dragonWrap"><canvas id="dragon" width="128" height="72"></canvas></div>
-<div id="verse"><div id="targetText" lang="th"><span id="done"></span><mark id="cursor"></mark><span id="remain"></span></div>
+<div id="chargePanel" hidden><div id="chargeWords"></div><div id="chargeCaption"><span id="chargeSet"></span><span id="chargeMsg"></span></div></div><div id="verse"><div id="targetText" lang="th"><span id="done"></span><mark id="cursor"></mark><span id="remain"></span></div>
 <div id="verseInfo"><span id="bossTip"></span><strong id="bossTimer"></strong></div></div>
 </section>
 <div id="rest" hidden class="raised" role="region" aria-live="polite"><div class="title"><i data-icon="swords" data-size="21"></i><span>พักระหว่าง Wave</span></div>
@@ -1097,7 +1122,7 @@ function hud(){
  $('time').textContent=clockText(elapsed);meters();if(boss)bossHud()
 }
 function hint(s='',err=false){
- if(!s&&!modal&&boss&&phase==='run')s=boss.started?'พิมพ์ตามข้อความ  •  เว้นวรรคตามต้นฉบับ  •  พลังพิเศษเก็บไว้ใช้ใน Wave ปกติ':'เริ่มพิมพ์เพื่อสู้กับบอส  •  จับเวลาเมื่อเริ่มพิมพ์';
+ if(!s&&!modal&&boss&&phase==='run')s=boss.charge?'สกัดให้ทัน 10 วินาที  •  คำที่พลาดจะโจมตีคำละ 1 หัวใจ':boss.started?'พิมพ์ตามข้อความรวมเว้นวรรค':'เริ่มพิมพ์เพื่อสู้กับบอส';
  $('entry').classList.toggle('error',err);$('lamp').style.background=err?'#ef3333':modal?'#f7bb14':'';
  let msg=s||(modal?'หยุดชั่วคราว':phase==='ready'?'พร้อมเล่น  •  พิมพ์คำใต้ปีศาจด้วยแป้นพิมพ์ไทย':phase==='over'?'จบเกม':phase==='rest'?'พักได้ตามต้องการ  •  กด Enter เพื่อเริ่ม Wave ถัดไป':armed?'สายฟ้าพร้อมยิง  •  เลือกคำที่อยู่ระหว่างปีศาจสองตัว':iceTime>0?'ปีศาจถูกแช่แข็ง  •  พิมพ์โจมตีได้ตามปกติ':power===10?'พิมพ์ “ท่าไม้ตาย” เพื่อกำจัดปีศาจทั้งหมดบนจอ':frost===2?'พิมพ์ “แช่แข็ง” เพื่อหยุดปีศาจ 8 วินาที':energy===2?'พิมพ์ “สายฟ้า” เพื่อให้คำถัดไปโจมตีตัวข้าง ๆ ด้วย':'กำจัดแล้ว '+kills+' ตัว'+(combo>1?'  •  คอมโบ ×'+combo:''));
  if(liveHint!==msg){$('state').textContent=liveHint=msg}
@@ -1388,6 +1413,7 @@ function update(dt){
 }
 let tick=0,paintTime=0;
 function loop(now){
+ if(boss?.charge&&frozen())boss.at=performance.now();
  updateTune();
  if(!frozen()&&phase!=='over'&&now-paintTime>25){
  const dt=Math.min(.085,(now-paintTime)/1000);paintTime=now;tick+=dt;casting=Math.max(0,casting-dt);
@@ -1568,13 +1594,180 @@ function chooseVerse(round,rank){
  return line
 }
 
+// [words per volley, total blocks, minimum and maximum Thai code units]
+const chargeRules=[[2,6,3,4],[2,8,4,5],[3,9,4,6],[3,12,5,7],[3,15,5,8],[3,18,6,9]];
+const chargeThemes={
+ song:'รัก ใจ เพลง เทป ดนตรี ดาว ฝัน เหงา แอบ ฟัง สาย โทร ไมค์ คิดถึง รักเธอ ทำนอง จังหวะ เหรียญ เสียง เพื่อน สัญญา กอดลา ซมซาน กีตาร์ ดินสอ อกหัก หัวใจ คืนนี้ คนดี คนรัก สายลม หน้าต่าง ร้องเพลง เพจเจอร์ แผ่นซีดี วิทยุ ลำโพง รักแรก คืนเหงา ตู้เพลง คิดไปเอง ห่างไกล รถเมล์ รอสาย กระจก สุดท้าย แอบรัก นักร้อง ดวงดาว ห้องเรียน รอยยิ้ม เสียงฝน เมื่อคืน เมื่อวาน วันเก่า คำสัญญา เสียงเพลง ปลายสาย สองเรา จดหมาย ความรัก ความหลัง สถานี เทปคาสเซ็ต ข้างหลัง สองทุ่ม หน้าปก ลายมือ ท่อนฮุก ความฝัน',
+ joke:'งง หิว ง่วง มึน แง อ้าว ขิง แกง โอ๊ย บ้ง จึ้ง รอด โอน ปัง ลืม มุก แม่ นอน แพ้ หยุด หาย ไหว แก้ กิน ด่วน ช้า ชิม ยืม พัง ลา ขำ ช้อน หนี้ ตื่น ฝัน รูปแมว นักวิจัย วันลา ขอเงิน ตีห้า สายแล้ว งานเข้า ลืมเซฟ ตื่นสาย ยังไง ประชุม พักก่อน ล้อเล่น เนียน หนีงาน กาแฟ พุงกาง หมอดู รองเท้า เงินหาย งานด่วน เกินไป แกล้ง ตาลาย ใจเย็น โดนแกง แม่เรียก ขอตังค์ สิ้นเดือน ขออีกที หิวอีก รอดเฉย หมอนข้าง กดเลื่อน นาฬิกา ปิดกล้อง นอนต่อ หลงทาง',
+ classic:'ไฟ ลม ฝน แสง ดาว เวท เงา หิน เกาะ กุญแจ ปราสาท คบไฟ พายุ สายฟ้า ดาบ ปีก นักรบ ป่า มังกร พ่อมด คาถา พลัง เหมันต์ เพลิง อัสนี ราตรี พฤกษา ทอง เงิน หมอก ศิลา กำแพง ประตู สมบัติ มรกต นักเวท อัศวิน ดวงจันทร์ ธารน้ำ ปริศนา ตำนาน อาคม อสูร นักธนู ลำธาร คริสตัล ตำรา ความมืด น้ำแข็ง หอคอย เข็มทิศ หมู่บ้าน เส้นทาง แสงดาว สะพาน ระฆัง ปีกมังกร นักสำรวจ กระดาษ เวทมนตร์ เปลวไฟ จักรวาล กาลเวลา รัตติกาล คัมภีร์ พิธีกรรม'
+};
+for(const key in chargeThemes)chargeThemes[key]=chargeThemes[key].split(' ');
+const chargeBank=[...new Set([...Object.values(chargeThemes).flat(),...words.flat(2)])].filter(w=>w.length>=3&&w.length<=9);
+let legacyPractice=false;
+function startBoss(n){
+ if(practice&&legacyPractice){startPassage(n);return}
+ const round=n/4,rank=Math.min(5,round-1),kind=(round-1)%dragons.length;
+ const [count,target,min,max]=chargeRules[rank];
+ const theme=practice?practiceStyle:round===1?'joke':round%2===0?'song':'classic';
+ const allowed=w=>w.length>=min&&w.length<=max;
+ const pool=chargeBank.filter(allowed);
+ const featured=(chargeThemes[theme]||Object.values(chargeThemes).flat()).filter(allowed);
+ boss={charge:true,kind,count,target,pool,featured,song:theme==='song',hits:0,misses:0,chars:0,volley:0,history:[],cards:[],anim:0,hurt:0,at:performance.now(),frames:[0,1,2,3,4,5].map(i=>dragonArt(kind,i))};
+ $('boss').hidden=false;scene.classList.add('bossFight');app.classList.add('fighting');
+ $('verse').hidden=true;$('chargePanel').hidden=false;$('progress').classList.add('elite');
+ $('bossName').textContent=(boss.song?'♫ ':theme==='joke'?'บอสสายกวน • ':'')+dragons[kind][0];
+ $('keyhint').textContent='Enter   ล้างคำ　 •　 Esc   หยุดชั่วคราว';
+ input.placeholder='พิมพ์คำไหนก่อนก็ได้...';input.setAttribute('aria-label','พิมพ์คำเพื่อสกัดการโจมตี');
+ nextCharge();paintBoss();note(160,.32,.02,.045,'triangle',60);
+ boss.at=performance.now()
+}
+function nextCharge(){
+ const b=boss;
+ b.volley++;b.mode='charging';b.left=10;b.warn=11;b.cards=[];
+ input.value='';$('chargeWords').replaceChildren();
+ $('chargeWords').style.setProperty('--count',b.count);
+ const choices=shuffle(b.pool.slice());
+ for(let i=0;i<b.count;i++){
+  const safe=w=>!b.cards.some(c=>c.word[0]===w[0]);
+  const fresh=w=>!b.history.includes(w)&&safe(w);
+  const word=(i===0&&shuffle(b.featured.slice()).find(fresh))||choices.find(fresh)||choices.find(safe);
+  b.history.push(word);if(b.history.length>32)b.history.shift();
+  const node=document.createElement('div');
+  node.className='rune';
+  node.innerHTML='<div class="runeHead"><i></i><span>ชาร์จพลัง</span><strong>10 วิ</strong></div><div class="runeLabel"></div><div class="runeTrack"><div></div></div>';
+  const label=node.querySelector('.runeLabel');
+  label.textContent=word;
+  $('chargeWords').append(node);
+  b.cards.push({node,word,label,bar:node.querySelector('.runeTrack div'),clock:node.querySelector('strong'),state:node.querySelector('span'),hit:false})
+ }
+ fitRunes();chargeHud();chargeClocks();highlight()
+}
+function fitRunes(){
+ if(!boss?.charge)return;
+ for(const c of boss.cards){
+  c.label.style.fontSize='';
+  const width=c.label.clientWidth;
+  if(width&&c.label.scrollWidth>width){
+   const px=parseFloat(getComputedStyle(c.label).fontSize);
+   c.label.style.fontSize=Math.max(12,Math.floor(px*width/c.label.scrollWidth))+'px'
+  }
+ }
+}
+function chargeHud(){
+ const b=boss,hpLeft=b.target-b.hits;
+ $('bossLife').textContent='HP '+hpLeft+' / '+b.target;
+ $('bossBar').style.width=100*hpLeft/b.target+'%';
+ $('progress').textContent=b.hits+' / '+b.target;
+ $('progress').title='คำที่สกัดได้';
+ $('chargeSet').textContent='ชุดที่ '+b.volley;
+ $('chargeMsg').textContent=b.mode==='flight'?'ระวังการโจมตี!':b.mode==='break'?'เตรียมรับชุดต่อไป':'พิมพ์คำไหนก่อนก็ได้'
+}
+function chargeClocks(){
+ const b=boss,seconds=Math.max(0,Math.ceil(b.left));
+ for(const c of b.cards){
+  if(c.hit)continue;
+  c.bar.style.transform='scaleX('+Math.max(0,Math.min(1,1-b.left/10))+')';
+  if(seconds!==b.warn){
+   c.node.classList.toggle('urgent',seconds<=3);
+   c.clock.textContent=seconds+' วิ'
+  }
+ }
+ if(seconds!==b.warn&&seconds>0&&seconds<=3)note(580+(3-seconds)*125,.075,0,.028,'square',380);
+ b.warn=seconds
+}
+function markCharge(){
+ const b=boss;
+ if(b.mode!=='charging'){input.value='';hint();return}
+ const v=normalize(input.value);
+ let found=false;
+ for(const c of b.cards){
+  if(c.hit)continue;
+  const match=!!v&&c.word.startsWith(v);
+  c.node.classList.toggle('matching',match);
+  if(match){
+   found=true;const typedPart=document.createElement('span');typedPart.textContent=v;
+   c.label.replaceChildren(typedPart,document.createTextNode(c.word.slice(v.length)))
+  }else c.label.textContent=c.word
+ }
+ if(v&&!found)hint('พิมพ์ผิด  •  Backspace แก้ไข หรือ Enter ล้างคำ',true);
+ else hint()
+}
+function typeCharge(){
+ const b=boss;
+ if(b.mode!=='charging'){input.value='';return}
+ const v=normalize(input.value);
+ if(/[a-zA-Z]/.test(v)){input.value='';markCharge();hint('กรุณาสลับเป็นแป้นพิมพ์ไทย (TH)',true);return}
+ const card=b.cards.find(c=>!c.hit&&c.word===v);
+ if(!card){markCharge();return}
+ card.hit=true;card.node.className='rune blocked';card.state.textContent='สกัดแล้ว';card.clock.textContent='✓';
+ card.label.textContent=v;card.bar.style.transform='scaleX(1)';input.value='';
+ b.hits++;b.chars+=v.length;b.hurt=.16;casting=.25;
+ const pos=$('dragonWrap').getBoundingClientRect(),top=scene.getBoundingClientRect().top;
+ const tx=sw/2,ty=pos.top-top+pos.height*.53;
+ ring(tx,ty,'#ffe681',18);note(440,.16,0,.046,'triangle',1240);
+ if(!practice){eventLog('ward',chargeBank.indexOf(v));typed++}
+ if(b.hits===b.target){defeatBoss();return}
+ if(b.cards.every(c=>c.hit)){b.mode='break';b.wait=.64}
+ chargeHud();markCharge()
+}
+function fireVolley(){
+ const b=boss;
+ b.mode='flight';b.flight=0;input.value='';hint();
+ const bounds=scene.getBoundingClientRect();
+ let slot=0;
+ for(const c of b.cards){
+  if(c.hit)continue;
+  const rect=c.label.getBoundingClientRect();
+  c.state.textContent='โจมตี';c.clock.textContent='!';c.node.classList.add('spent');
+  const missile=document.createElement('div');
+  missile.className='wordShot';missile.textContent=c.word;
+  c.shot={node:missile,x:rect.left+rect.width/2-bounds.left,y:rect.top+rect.height/2-bounds.top,delay:slot++*.19};
+  missile.style.transform='translate('+c.shot.x+'px,'+c.shot.y+'px) translate(-50%,-50%)';
+  $('boss').append(missile);
+ }
+ chargeHud();note(480,.37,0,.055,'sawtooth',92)
+}
+function updateCharge(dt){
+ const b=boss;b.anim+=dt;b.hurt=Math.max(0,b.hurt-dt);
+ elapsed+=dt;$('time').textContent=clockText(elapsed);
+ if(b.mode==='charging'){
+  b.left=Math.max(0,b.left-dt);chargeClocks();
+  if(b.left<=0)fireVolley();
+  return
+ }
+ if(b.mode==='break'){
+  b.wait-=dt;if(b.wait<=0)nextCharge();
+  return
+ }
+ b.flight+=dt;
+ for(const c of b.cards){
+  const shot=c.shot;if(!shot)continue;
+  const t=Math.max(0,Math.min(1,(b.flight-shot.delay)/.5));
+  const x=shot.x+(sw/2-shot.x)*t,y=shot.y+((hero().y+20)*unit-shot.y)*t*t;
+  shot.node.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%) scale('+(1-t*.42)+')';
+  if(t<1)continue;
+  shot.node.remove();c.shot=null;
+  if(!practice)eventLog('miss');b.misses++;hp--;combo=0;
+  if(practice||!recover()){flashing=.55;ring(x,y,'#ff6b4a',28);note(215,.26,0,.06,'sawtooth',45)}
+  hud();
+  if(hp<=0){
+   phase='over';endingCue='lose';$('boss').querySelectorAll('.wordShot').forEach(node=>node.remove());
+   endDialog();return
+  }
+ }
+ if(!b.cards.some(c=>c.shot)){b.mode='break';b.wait=.78;chargeHud()}
+}
+
 const fightLabels=['ประโยคแรก','ประโยคซับซ้อน','ประโยคยาว','ย่อหน้าสั้น','ย่อหน้ายาว','ย่อหน้าขั้นสูง'];
 function clearBoss(){
+ $('boss').querySelectorAll('.wordShot').forEach(n=>n.remove());
+ $('chargePanel').hidden=true;$('verse').hidden=false;$('chargeWords').replaceChildren();
+
  boss=null;$('boss').hidden=true;scene.classList.remove('bossFight');app.classList.remove('fighting');
  $('progress').classList.remove('elite');$('type').setAttribute('aria-label','พิมพ์คำใต้ปีศาจ');
  $('keyhint').textContent='Enter   ล้างคำ　 •　 Esc   หยุดชั่วคราว';
 }
-function startBoss(n){
+function startPassage(n){
  const round=n/4,rank=Math.min(passages.length-1,round-1),kind=(round-1)%dragons.length;
  const text=chooseVerse(round,rank),song=songs[rank].includes(text),joke=jokes[rank].includes(text);
  let period=Math.ceil(22+text.length*Math.max(.61,1.34-(round-1)*.115));
@@ -1588,6 +1781,7 @@ function startBoss(n){
  refreshBossText();paintBoss();note(160,.32,.02,.045,"triangle",60)
 }
 function bossHud(){
+ if(boss.charge){scene.style.setProperty('--u',unit+'px');chargeHud();return}
  $('progress').textContent='BOSS';$('progress').title='พิมพ์ให้ครบเพื่อปราบบอส';
  scene.style.setProperty('--u',unit+'px')
 }
@@ -1599,6 +1793,7 @@ function bossClock(){
 }
 function refreshBossText(){
  if(!boss)return;
+ if(boss.charge){markCharge();return}
  const b=boss;
  const v=input.value.replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\u0e4d([\u0e48-\u0e4b]?)\u0e32/g,'$1ำ').normalize('NFC');
  let n=0;
@@ -1623,6 +1818,7 @@ function refreshBossText(){
  bossClock();return !wrong&&n===b.text.length
 }
 function typeBoss(){
+ if(boss.charge){advanceCharge();if(boss&&phase==='run')typeCharge();return}
  let b=boss;
  if(/[a-zA-Z]/.test(input.value)){
  input.value=input.value.replace(/[a-zA-Z]/g,'');refreshBossText();hint('กรุณาสลับเป็นแป้นพิมพ์ไทย (TH)',true);return
@@ -1640,12 +1836,17 @@ function typeBoss(){
  }
  if(complete)defeatBoss()
 }
+function advanceCharge(){
+ const now=performance.now(),b=boss;const dt=Math.max(0,(now-b.at)/1000);b.at=now;
+ updateCharge(dt)
+}
 function updateBoss(dt){
+ if(boss.charge){advanceCharge();return}
  const b=boss;b.anim+=dt;b.hurt=Math.max(0,b.hurt-dt);
  if(!b.started)return;
  elapsed+=dt;$('time').textContent=clockText(elapsed);b.left-=dt*prefs.speed;
  if(b.left<=0){
- eventLog('miss');hp--;combo=0;b.left=b.period;
+ hp--;combo=0;b.left=b.period;
  if(!practice&&recover()){flashing=0}
  else{flashing=.52;ring(sw/2,sh*.8,'#ff5d4a',30);note(196,.33,0,.07,'sawtooth',50)}
  hud();
@@ -1654,24 +1855,34 @@ function updateBoss(dt){
  bossClock()
 }
 function defeatBoss(){
- const b=boss,value=b.text.length*10+250*level;
+ const b=boss,value=(b.charge?b.chars:b.text.length)*10+250*level;
  casting=.4;flashing=-.8;ring(sw/2,sh*.28,'#ffe992',64);
  if(practice){phase='over';endingCue="win";practiceResult(true);return}
- eventLog('boss',b.text.length);bossWins++;prefs.bossWins=(prefs.bossWins||0)+1;score+=value;cleared=1;kills++;prefs.total++;prefs.best=Math.max(prefs.best,score);save();
+ bossWins++;prefs.bossWins=(prefs.bossWins||0)+1;score+=value;cleared=1;kills++;prefs.total++;prefs.best=Math.max(prefs.best,score);save();
  const name=dragons[b.kind][0];clearBoss();finishWave();
  $('result').textContent='ปราบ'+name+' สำเร็จ!';
- $('details').textContent=b.text.length+' ตัวอักษร  •  +'+value+' คะแนน'
+ $('details').textContent=b.hits+' คำ  •  พลาด '+b.misses+' คำ  •  +'+value+' คะแนน'
 }
 function choosePractice(){
  if(phase!=='ready')return;
- dialog('practice','ฝึกสู้บอส','<h2>เลือกระดับที่ต้องการฝึก</h2><div class="paper"><label for="practiceLevel">ข้อความที่ใช้ต่อสู้</label><select id="practiceLevel">'+fightLabels.map((label,i)=>'<option value="'+((i+1)*4)+'">Wave '+pad((i+1)*4)+'  •  '+label+'</option>').join('')+'</select><label for="practiceStyle">แนวข้อความ</label><select id="practiceStyle"><option value="mix">สุ่มทุกแนว</option><option value="joke">บอสสายกวน</option><option value="song">คาราโอเกะยุค 90–2000 (แต่งใหม่)</option><option value="classic">บทดั้งเดิม</option></select><p>พิมพ์ตามข้อความให้ครบ รวมช่องว่างด้วย เวลาเริ่มเดินเมื่อพิมพ์ตัวแรก</p><small>รอบฝึกจะไม่บันทึกคะแนนหรือสถิติ</small></div>',[['เริ่มฝึก','tryBoss'],['ยกเลิก','dismiss']])
+ const levels=dragons.map(([name],i)=>'<option value="'+((i+1)*4)+'">Wave '+pad((i+1)*4)+' • '+name+'</option>').join('');
+ dialog('practice','ฝึกสู้บอส','<div class="paper"><label for="practiceLevel">เลือกบอส</label><select id="practiceLevel">'+levels+'</select><label for="practiceMode">วิธีต่อสู้</label><select id="practiceMode"><option value="charge">สกัดคำชาร์จพลัง</option><option value="legacy">ฝึกพิมพ์ประโยคเดิม</option></select><label for="practiceStyle">แนวโจทย์</label><select id="practiceStyle"><option value="auto">ตามด่าน</option><option value="mix">สุ่มทุกแนว</option><option value="joke">สายกวน</option><option value="song">คาราโอเกะ</option><option value="classic">แฟนตาซี</option></select><p id="practiceInfo"></p><small>รอบฝึกไม่นับคะแนนหรือสถิติ</small></div>',[['เริ่มฝึก','tryBoss'],['ยกเลิก','dismiss']]);
+ function describe(){
+  const i=Number($('practiceLevel').value)/4-1,[count,total]=chargeRules[i];
+  $('practiceInfo').textContent=$('practiceMode').value==='legacy'?fightLabels[i]+' • พิมพ์รวมเว้นวรรคให้ครบ เริ่มจับเวลาเมื่อพิมพ์ตัวแรก':'บอสชาร์จครั้งละ '+count+' คำพร้อมกัน 10 วินาที พิมพ์คำไหนก่อนก็ได้ พลาดคำละ 1 หัวใจ สกัดให้ครบ '+total+' คำเพื่อชนะ'
+ }
+ $('practiceMode').onchange=$('practiceLevel').onchange=describe;describe()
 }
 function launchPractice(n=Number($('practiceLevel').value)){
- if(modal==='practice')practiceStyle=$('practiceStyle').value;
+ if(modal==='practice'){
+ legacyPractice=$('practiceMode').value==='legacy';
+ practiceStyle=$('practiceStyle').value;
+ if(practiceStyle==='auto')practiceStyle=n===4?'joke':n%8===0?'song':legacyPractice?'mix':'classic'
+ }
  modal='';shade.hidden=true;hp=5;elapsed=flashing=casting=0;practice=true;beginWave(n)
 }
 function practiceResult(victory){
- dialog('practiceResult','ผลการฝึก', '<h2>'+(victory?'ปราบ'+dragons[boss.kind][0]+' สำเร็จ!':'พลังชีวิตหมดแล้ว')+'</h2>'+rows([['ฝึกสู้บอส','Wave '+pad(level)],['พิมพ์ถูก',boss.matched+' / '+boss.text.length+' ตัวอักษร'],['เวลา',clockText(elapsed)]])+'<p style="text-align:center">รอบฝึกนี้ไม่นับรวมในสถิติ</p>',[['ฝึกอีกครั้ง','retryBoss'],['กลับหน้าเกม','new']])
+ dialog('practiceResult','ผลการฝึก', '<h2>'+(victory?'ปราบ'+dragons[boss.kind][0]+' สำเร็จ!':'พลังชีวิตหมดแล้ว')+'</h2>'+rows([['ฝึกสู้บอส','Wave '+pad(level)],boss.charge?['สกัดได้',boss.hits+' / '+boss.target+' คำ']:['พิมพ์ถูก',boss.matched+' / '+boss.text.length+' ตัวอักษร'],['เวลา',clockText(elapsed)]])+'<p style="text-align:center">รอบฝึกนี้ไม่นับรวมในสถิติ</p>',[['ฝึกอีกครั้ง','retryBoss'],['กลับหน้าเกม','new']])
 }
 
 let run=null,rankMode=10,playerKey='',alias='';
@@ -1759,7 +1970,7 @@ function dialog(kind,title,body,buttons){
 }
 function dismiss(){
  if(modal==='practiceResult'){action('new');return}
- modal='';shade.hidden=true;
+ modal='';shade.hidden=true;if(boss?.charge)boss.at=performance.now();
  if(phase==='over'){endDialog();return}
  if(phase==='rest')checkpointUI();highlight();focus()
 }
@@ -1767,7 +1978,7 @@ function help(){
  dialog('help','วิธีเล่น',`<div class="paper">
  <p>ใช้แป้นพิมพ์ไทย พิมพ์คำใต้ปีศาจเพื่อโจมตีทันที ถ้าปีศาจถึงพื้นหรือถึงตัวพ่อมดจะเสีย 1 หัวใจ</p>
  <p>Wave แรกมี 6 ตัว ลงมาพร้อมกันไม่เกิน 3 ตัว เมื่อจบแต่ละ Wave กด Enter เมื่อพร้อมไปต่อ คำจะค่อย ๆ ยากขึ้นและปีศาจจะเร็วขึ้น ปรับความเร็วได้ในเมนูตัวเลือก</p><p>เลือก <b>ตัวเลือก → ปรับระดับเสียง</b> เพื่อลองฟังเพลงและปรับความดังของเพลง เอฟเฟกต์ หรือแป้นพิมพ์แยกกัน</p>
- <p><b>บอสทุก 4 Wave</b> พิมพ์ข้อความให้ครบ รวมเว้นวรรคด้วย ตัวจับเวลาเริ่มเมื่อพิมพ์อักษรแรก ทุกครั้งที่หมดเวลาจะเสีย 1 หัวใจและพิมพ์ต่อจากจุดเดิมได้ เวทโจมตีและแช่แข็งจะเก็บไว้ใช้ใน Wave ปกติ</p><p>เจอบอสสายกวนที่ Wave 4 และบอสคาราโอเกะทุก 8 Wave เลือกแนวข้อความที่อยากลองได้ในเมนูฝึกสู้บอส ท่อนเพลงแต่งใหม่สำหรับเกมนี้</p>
+ <p><b>บอสทุก 4 Wave</b> มังกรชาร์จพร้อมกัน 2 คำ และเพิ่มเป็น 3 คำตั้งแต่ Wave 12 พิมพ์คำไหนก่อนก็ได้ภายใน 10 วินาที ไม่ต้องกด Enter แต่ละคำที่สกัดได้ลดพลังบอส 1 หน่วย คำที่พลาดจะพุ่งใส่พ่อมดและเสียคำละ 1 หัวใจ เวทเก็บไว้ใช้ใน Wave ปกติ</p><p>ลองสกัดคำหรือฝึกพิมพ์ประโยคเดิมได้ที่เมนูฝึกสู้บอส</p>
  <div class="flex" style="gap:7px"><span id="healer"></span><span><b style="color:#077128">ฟื้นฟูอัตโนมัติ</b> กำจัดปีศาจสีเขียวครบ 10 ตัวจะได้คืน 1 หัวใจ ถ้าเลือดเต็มจะเก็บไว้ฮีลเมื่อเสียหัวใจครั้งถัดไป</span></div>
  <h2 style="margin-top:10px">พิมพ์ชื่อเวทเมื่อพลังเต็ม</h2>
  <div class="guide">
@@ -1863,7 +2074,7 @@ document.addEventListener('keydown',ev=>{
  }
  if(frozen()||phase==='over'||ev.ctrlKey||ev.metaKey||ev.altKey)return;
  if(phase==='rest'&&ev.key==='Enter'&&!ev.repeat){ev.preventDefault();action('next');return}
- if(ev.key==='Enter'&&document.activeElement===input){ev.preventDefault();if(boss){refreshBossText();return}input.value='';highlight();return}
+ if(ev.key==='Enter'&&document.activeElement===input){ev.preventDefault();if(boss&&!boss.charge){refreshBossText();return}input.value='';highlight();return}
  if(ev.key.length===1&&document.activeElement!==input&&ev.key!==' '){input.focus({preventScroll:true})}
 });
 function loseFocus(){if(phase==='run'&&!app.hidden&&!modal){closeMenus();pause()}}
@@ -1871,7 +2082,7 @@ window.addEventListener('blur',loseFocus);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
 $('title').addEventListener('dblclick',ev=>{if(!ev.target.closest('button'))toggleScreen()});
 setupSkills();soundUI();resize();reset();
-new ResizeObserver(()=>{resize();enemies.forEach(e=>place(e,motion));if(boss)refreshBossText()}).observe(scene);
+new ResizeObserver(()=>{resize();enemies.forEach(e=>place(e,motion));if(boss){fitRunes();refreshBossText()}}).observe(scene);
 requestAnimationFrame(loop);
 
 </script></body></html>

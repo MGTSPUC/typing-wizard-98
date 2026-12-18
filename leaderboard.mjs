@@ -1,5 +1,5 @@
 // Scores are recomputed from game events. No raw keystrokes are collected.
-import {lengths,paragraphs} from './rules.mjs';
+import {lengths,paragraphs,chargeRules,chargeLengths} from './rules.mjs';
 function reply(data,status=200){
  return Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}});
 }
@@ -13,11 +13,11 @@ function capacity(n){
 }
 export function verify(events,wave){
  if(!Array.isArray(events)||events.length>4500||!Number.isInteger(wave)||wave<1||wave>300)return;
- let score=0,combo=0,green=0,energy=0,health=5,mana=0,chars=0,w=1,done=0;
+ let score=0,combo=0,green=0,energy=0,health=5,mana=0,chars=0,w=1,done=0,wards=0,letters=0;
  for(const event of events){
   if(!Array.isArray(event)||event.length<2||event.length>6||health<=0)return;
   const [num,cmd,...args]=event;
-  if(num===w+1&&done===capacity(w)){w++;done=0}
+  if(num===w+1&&done===capacity(w)){w++;done=wards=letters=0}
   if(num!==w||done>=capacity(w))return;
   if(cmd==='miss'){
    if(w%4!==0)done++;
@@ -26,7 +26,17 @@ export function verify(events,wave){
    continue
   }
   if(w%4===0){
-   const size=paragraphs[Math.min(5,w/4-1)];
+   const rank=Math.min(5,w/4-1);
+   if(cmd==='ward'){
+    const [,target,min,max]=chargeRules[rank],len=chargeLengths[args[0]];
+    if(args.length!==1||!Number.isInteger(args[0])||!Number.isInteger(len)||len<min||len>max)return;
+    wards++;letters+=len;chars+=len;
+    if(wards===target){score+=letters*10+250*w;done++}
+    continue
+   }
+   // Accept completed passage events from games already open before this update.
+   if(wards)return;
+   const size=paragraphs[rank];
    if(cmd!=='boss'||args.length!==1||!size.includes(args[0]))return;
    chars+=args[0];score+=args[0]*10+250*w;done++;continue
   }
