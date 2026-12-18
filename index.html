@@ -317,6 +317,24 @@ input::placeholder{font-size:16px}.entry{padding:1px 8px;gap:6px}
 #targetText,#targetText.paragraph{font-size:15px;max-height:18cqh}
 }
 
+#mixPanel{padding:3px 2px 0}
+.mixHead{display:flex;align-items:center;gap:9px;background:#11162d;color:#8bffcf;padding:6px 8px;font-weight:bold}
+.mixHead span{font: bold 24px monospace;color:#ffe270}
+.mixHead button{margin-left:auto;padding:3px 12px;color:#111;font-size:14px}
+#listen{width:100%;padding:5px 4px;background:white;color:#131331;min-height:34px;border-radius:0;margin-top:5px}
+.mixSliders{margin:15px 0 8px;padding:8px 10px;border:2px groove #fff}
+.mixRow{display:grid;grid-template-columns:6.2em minmax(50px,1fr) 3.1em;align-items:center;gap:6px;min-height:41px}
+.mixRow output{font:bold 14px Tahoma;color:#00006d;text-align:right}
+.mixRow input{appearance:none;width:100%;height:28px;background:repeating-linear-gradient(to right,#595959 0 1px,transparent 1px 10%) left 7px bottom 0 / calc(100% - 12px) 4px no-repeat;cursor:pointer;margin:0}
+.mixRow input::-webkit-slider-runnable-track{height:5px;background:#979797;box-shadow:var(--inset)}
+.mixRow input::-webkit-slider-thumb{appearance:none;width:15px;height:22px;margin-top:-9px;background:var(--gray);box-shadow:var(--edge)}
+.mixRow input::-moz-range-thumb{border:0;border-radius:0;width:15px;height:22px;background:var(--gray);box-shadow:var(--edge)}
+.mixRow input::-moz-range-track{height:5px;background:#979797;box-shadow:var(--inset)}
+.mixRow input:focus-visible{outline:1px dotted #15151a}
+.mixMaster{gap:5px;cursor:pointer}
+.mixMaster input{accent-color:navy;width:16px;height:16px}
+@media(max-width:420px){.mixSliders{padding:4px}.mixRow{font-size:14px;gap:3px;grid-template-columns:5.7em minmax(50px,1fr) 3em}}
+
 #onlineBtn{display:flex;align-items:center;gap:5px;margin-left:auto;font-weight:bold;color:#000069}
 #onlineBtn:hover,#onlineBtn:focus{background:#000080;color:#fff}
 #checkpoint{width:max-content;margin:0 auto 12px;padding:3px 16px}
@@ -758,19 +776,258 @@ function pick(cat){
  return list[Math.floor(Math.random()*list.length)]||words[cat].flat().find(safe)
 }
 
-let prefs={best:0,rounds:0,total:0,maxLevel:1,specials:0,sound:true,keySound:true,speed:1};
+let prefs={best:0,rounds:0,total:0,maxLevel:1,specials:0,sound:true,keySound:true,musicVol:30,fxVol:70,keyVol:80,speed:1};
 try{let saved=JSON.parse(localStorage.getItem('typingWizard98-v1'));if(saved)Object.assign(prefs,saved)}catch{}
 function save(){try{localStorage.setItem('typingWizard98-v1',JSON.stringify(prefs))}catch{}}
 let audio;
+// Original chiptunes. Each bar contains eight eighth notes in scale degrees.
+// Dashes sustain, dots rest, a/b/c denote 10/11/12, V is the major dominant.
+const tunes={
+ title:['แสงดาวเหนือหอคอย',86,62,0,0,
+ '1645134516454251',
+ '3-5-8--7 6--53-2- 4-6-8-9- 7---5-2- 3-5-8-9- a--98-5- 6-8-6-4- 5---.2-5 3--58--a 9-8-6--5 4--68-9- b-9-7-5- 6--54--3 2-4-6-8- 7--95-2- 1-------'],
+ meadow:['ป่าหิ่งห้อย',104,60,0,1,
+ '1564134515642451',
+ '3-5-6-5- 2--35--- 6-8-75-3 4---.2-4 3-5-8-9- a-9-8-5- 6-4-3-2- 5--3.2-- 8-75-3-5 9--87-5- 6-8-a-98 6---4--3 2-4-6--5 4--68-6- 7-9-57-2 1----.25'],
+ battle:['สะพานสายฟ้า',125,57,1,2,
+ '1674163V164736V1',
+ '1-35.58- 6--5.3-1 2-47.754 6--54-3- 1-35.58- a-8-6-5- 3--53-21 2---.5.2 8-7-58-9 a-8-6--5 4-68.86- 7--54-2- 3-57.7-5 6-8-a-98 5-42.2-5 1---.315'],
+ rush:['ฝ่าพายุอาคม',148,59,1,3,
+ '161746V1163746V1',
+ '5.58-753 6.68-653 5.58.9a8 7-54.2-4 6.68-654 3.36-8-6 5.52-452 1---.135 8.8a-985 6.68-a-8 5.57-5a7 9-7-542- 4.46-864 3.36-865 2.25-452 1--3.51.'],
+ boss:['ปีกมังกร',134,55,1,4,
+ '116V147V163746V1',
+ '1--1.358 7-5-3--5 6--6.863 5---2-45 1-315-8- 6-486--4 7--542.4 5---.52. 8--a9853 6--86-3- 5-357-5- 2-47-9-7 8--64-26 3-68a-86 5-42.525 1----.51'],
+ pop:['เทปม้วนโปรด',110,62,0,5,
+ '4536245145362451',
+ '.3-456-8 7-5-2-.5 5-3-5--7 8-6--5.3 2--46-8- 6--54-34 5-7-9--7 8----.98 6-8-9-86 7--59-.8 7-5-3-57 a-9-8--5 6-4-2-46 8--68-6- 7-59--75 8----.53'],
+ final:['รัตติกาลบทสุดท้าย',158,57,1,6,
+ '167V146V137646V1',
+ '1.15.8-5 6.68-a86 7.792-47 5--2.545 8.8a-8-5 6.64-68b a-86.386 5--2.2-5 8-58.a98 7-35.7a7 9-79.754 6-36.86a b-86.486 a-86.368 5.54.252 1----315'],
+ win:['พิชิตด่าน',144,60,0,7,'15'+'1','1358a-8- 79b-9757 8-------'],
+ lose:['ดาวดวงสุดท้าย',88,57,1,8,'16V1','8--75-3- 6--53-1- 2--54-2- 1-------']
+};
+const chipRate=22050;
+const chipWaves=(()=>{
+ const table=Array.from({length:6},()=>new Float32Array(2048));
+ for(let i=0;i<2048;i++){
+  const x=i*Math.PI/1024,s=Math.sin(x),h=Math.sin(x*2);
+  table[0][i]=s;
+  table[1][i]=Math.asin(s)*.637;
+  table[2][i]=.77*(s+Math.sin(x*3)/3+Math.sin(x*5)/5+Math.sin(x*7)/7);
+  table[3][i]=.68*s+.28*h+.16*Math.sin(x*3)+.08*Math.sin(x*6);
+  table[4][i]=.83*s+.14*Math.sin(x*3)+.09*Math.sin(x*5);
+  table[5][i]=.65*s+.21*h+.12*Math.sin(3*x)+.09*Math.sin(4*x)+.06*Math.sin(5*x)
+ }
+ return table
+})();
+function chipScore(id){
+ const [,tempo,tonic,minor,style,harmony,line]=tunes[id];
+ const scale=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
+ const bars=line.split(' '),size=Math.round(240*chipRate/tempo),beat=size/8,count=bars.length;
+ const pcm=new Float32Array(size*count);
+ const midi=d=>tonic+scale[((d-1)%7+7)%7]+12*Math.floor((d-1)/7);
+ const fast=style===3||style===6,heavy=fast||style===4,pop=style===5,quiet=style===0||style===8;
+ let seed=739;
+ function tone(start,len,n,vol,voice,fall=0){
+  const table=chipWaves[voice],frames=Math.round(beat*len),speed=440*2**((n-69)/12)*2048/chipRate;
+  const startAt=Math.round(start*beat),attack=1/(voice===0?180:62),release=1/Math.min(780,frames*.42);
+  let phase=0,amp=vol;
+  for(let i=0;i<frames;i++){
+   let at=startAt+i;if(at>=pcm.length){if(style>=7)break;at-=pcm.length}
+   pcm[at]+=table[phase&2047]*amp*Math.min(1,i*attack,(frames-i)*release);
+   phase+=speed;amp*=fall
+  }
+ }
+ function drum(t,k,vol){
+  const start=Math.round(t*beat),len=Math.floor(chipRate*[.19,.125,.054][k]);
+  let phase=0,inc=.049,amp=vol,last=0;
+  for(let i=0;i<len&&start+i<pcm.length;i++){
+   seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+   const noise=seed/2147483648-1;
+   phase+=.014+inc;inc*=.997;
+   const wave=k===0?Math.sin(phase):k===1?.73*noise+.27*chipWaves[1][(i*17)&2047]:(noise-last)*.55;
+   pcm[start+i]+=amp*wave*Math.min(1,i/12);
+   last=noise;amp*=k===0?.9986:k===1?.9978:.995
+  }
+ }
+ function bar(i){
+  const base=i*8,upper=harmony[i]==='V',root=upper?5:+harmony[i];
+  const chord=[midi(root),midi(root+2)+(upper&&minor?1:0),midi(root+4)];
+  const bass=chord[0]-24+(chord[0]<60?12:0);
+  const pattern=bars[i],fill=i%4===3,bridge=i>=8&&i<12;
+  const ring=(pos,len,pitch,gain,voice,decay=1)=>tone(base+pos,len,pitch,gain,voice,decay);
+  const triad=chord.map(n=>n>tonic+7?n-12:n);
+  for(const pitch of triad){
+   if(pop||style===2){
+    for(const t of (pop?[0,1.5,3,5,6.5]:[1,3,5,7]))ring(t,.82,pitch,.019,3,.99976)
+   }else ring(0,7.88,pitch-12,quiet?.022:.016,0,.999979)
+  }
+  for(let j=0;j<8;j++){
+   const c=pattern[j];
+   if(c!=='.'&&c!=='-'){
+    let len=1;while(pattern[j+len]==='-')len++;
+    const n=midi(parseInt(c,16)),duration=len-(len===1?.18:.11);
+    const voice=[4,1,3,2,2,4,5,3,1][style];
+    ring(j,duration,n,quiet?.066:heavy?.059:.069,voice,.999948);
+    if(style!==8)ring(j+1.5,duration,n,.013,1,.99989);
+    if((bridge&&j%2===0)||style===7||style===6)ring(j,duration,n-12,.024,1,.99991)
+   }
+   if(style<7){
+    const slot=[0,1,2,1,0,2,1,2][(j+(bridge?2:0))%8];
+    if(!pop||j%2)ring(j,.78,chord[slot]+(quiet?12:0),quiet?.023:.018,1,.99962);
+    if(heavy&&(!bridge||fill))ring(j+.5,.41,chord[(slot+1)%3],.015,3,.9995);
+    if(!quiet){
+     if(j===0||j===4||(fast&&(j===3||j===7))||(pop&&j===5)||style===4&&j===1)drum(base+j,0,heavy?.128:.096);
+     if(j===2||j===6)drum(base+j,1,style===1?.037:.068);
+     if(j%2||heavy)drum(base+j,2,j%2?.035:.021);
+     if(fill&&j===7){drum(base+7,1,.04);drum(base+7.5,1,.045)}
+    }
+   }
+  }
+  const seq=quiet||style>=7?[0,4]:pop?[0,1.5,3,4,5.5,7]:heavy?[0,1,2,3,4,5,6,7]:[0,2,4,6];
+  seq.forEach((t,k)=>{
+   const pitch=bass+(k===seq.length-1&&fill?7:heavy&&k%4===3?12:!heavy&&k===1?7:0);
+   ring(t,Math.min(quiet?3.9:2.1,(seq[k+1]??8)-t-.08),pitch,heavy?.082:.065,1,.99996)
+  })
+ }
+ return {pcm,count,bar}
+}
+
+const volumeDefaults={musicVol:30,fxVol:70,keyVol:80};
+let buses=null,musicVoice=null,requestedTune='',pendingTune=0,previewTune='',endingCue='lose',musicResume=null;
+const prepared=new Map();
+function newBus(a,parent,v=1){
+ const node=a.createGain();node.gain.value=v;node.connect(parent);return node
+}
+function ease(param,value,t=.018){
+ const now=audio.currentTime;
+ param.cancelScheduledValues(now);
+ param.setTargetAtTime(value,now,t)
+}
+function applyVolumes(){
+ if(!buses)return;
+ ease(buses.master.gain,prefs.sound&&!document.hidden?1:0,.007);
+ ease(buses.music.gain,.77*prefs.musicVol/100);
+ ease(buses.fx.gain,prefs.fxVol/100);
+ ease(buses.keys.gain,prefs.keySound?prefs.keyVol/100:0)
+}
 function unlock(){
  if(!prefs.sound)return;
- try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch{}
+ try{
+  if(!audio){
+   const a=new (window.AudioContext||window.webkitAudioContext)();
+   const master=newBus(a,a.destination,0),music=newBus(a,master,0);
+   buses={master,music,score:newBus(a,music),fx:newBus(a,master,0),keys:newBus(a,master,0)};
+   audio=a;applyVolumes()
+  }
+  if(audio.state==='suspended')audio.resume().catch(()=>{})
+ }catch{}
 }
+function themeForGame(){
+ if(phase==='over')return endingCue;
+ if(phase==='rest')return 'win';
+ if(phase==='ready')return 'title';
+ if(boss)return boss.kind===5?'final':boss.song?'pop':'boss';
+ return level>=13?'rush':level>=5?'battle':'meadow'
+}
+// Build one bar per task. Keep only the most recent loops plus the short cues.
+function prepareTune(id,ready){
+ const token=++pendingTune;
+ if(prepared.has(id)){ready(prepared.get(id));return}
+ const sheet=chipScore(id);let index=0;
+ function render(){
+  if(token!==pendingTune)return;
+  sheet.bar(index++);
+  if(index<sheet.count){setTimeout(render,0);return}
+  const buffer=audio.createBuffer(1,sheet.pcm.length,chipRate);
+  buffer.getChannelData(0).set(sheet.pcm);
+  if(prepared.size>=4)prepared.delete(prepared.keys().next().value);
+  prepared.set(id,buffer);ready(buffer)
+ }
+ setTimeout(render,0)
+}
+function stopTune(remember=false){
+ pendingTune++;requestedTune='';
+ if(!musicVoice)return;
+ const {src,amp,id,at,offset}=musicVoice;
+ if(remember&&src.loop){
+  musicResume={id,offset:(offset+Math.max(0,audio.currentTime-at)*src.playbackRate.value)%src.buffer.duration}
+ }
+ ease(amp.gain,0,.028);
+ src.stop(audio.currentTime+.17);musicVoice=null
+}
+function updateTune(){
+ if(!audio||!buses)return;
+ const mixing=modal==='mixer',finished=phase==='over'||phase==='rest';
+ const paused=document.hidden||!prefs.sound||!prefs.musicVol||(!mixing&&!finished&&frozen());
+ const id=paused?'':mixing?previewTune:themeForGame();
+ if(id!==requestedTune){
+  const remember=!id||finished||mixing;
+  stopTune(remember);
+  if(!id)return;
+  requestedTune=id;
+  prepareTune(id,buffer=>{
+   if(requestedTune!==id)return;
+   const src=audio.createBufferSource(),amp=newBus(audio,buses.score,0);
+   src.buffer=buffer;src.loop=id!=='win'&&id!=='lose';src.connect(amp);
+   const offset=!mixing&&musicResume?.id===id?musicResume.offset:0;
+   if(!mixing&&src.loop)musicResume=null;
+   const at=audio.currentTime+.008;
+   musicVoice={id,src,amp,at,offset,rate:1};
+   amp.gain.setTargetAtTime(1,at,src.loop?.06:.009);src.start(at,offset)
+  })
+ }
+ if(!musicVoice)return;
+ const v=musicVoice;
+ const rate=!mixing&&phase==='run'?(iceTime>0?.75:hp===1?1.12:1):1;
+ if(v.rate!==rate){
+  const now=audio.currentTime;
+  v.offset=(v.offset+Math.max(0,now-v.at)*v.rate)%v.src.buffer.duration;
+  v.at=now;v.rate=rate;ease(v.src.playbackRate,rate,.18)
+ }
+}
+function ultimateBreak(){
+ if(!audio||!buses)return;
+ const t=audio.currentTime,g=buses.score.gain;
+ g.cancelScheduledValues(t);g.setTargetAtTime(0,t,.009);g.setTargetAtTime(1,t+.62,.14);
+ note(92,.57,.16,.105,'triangle',34)
+}
+document.addEventListener('pointerdown',()=>{if(!audio)unlock()},{passive:true});
+document.addEventListener('visibilitychange',()=>{
+ applyVolumes();updateTune();
+ if(document.hidden&&audio?.state==='running')audio.suspend().catch(()=>{});
+ else if(!document.hidden&&audio)unlock()
+});
+const trackLabels=['ก่อนเริ่มเกม','Wave 1–3','Wave 5–11','Wave 13 ขึ้นไป','สู้บอส','คาราโอเกะ','มังกรแห่งรัตติกาล','ชนะ','จบเกม'];
+const mixLabels={musicVol:'เพลงประกอบ',fxVol:'เอฟเฟกต์',keyVol:'แป้นพิมพ์'};
+function mixerDialog(){
+ previewTune=themeForGame();
+ const options=Object.entries(tunes).map(([id,[title]],i)=>'<option value="'+id+'">'+trackLabels[i]+' · '+title+'</option>').join('');
+ const rows=Object.entries(mixLabels).map(([id,label])=>'<div class="mixRow"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="0" max="100" step="1" value="'+prefs[id]+'"><output for="'+id+'" id="'+id+'Out">'+prefs[id]+'%</output></div>').join('');
+ dialog('mixer','ปรับระดับเสียง','<div id="mixPanel"><div class="mixHead sunken"><span aria-hidden="true">♫</span><label for="listen">ลองฟังเพลง</label><button class="button" id="replay">ฟังซ้ำ</button></div><select id="listen">'+options+'</select><div class="mixSliders">'+rows+'</div><label class="flex mixMaster"><input id="mixOn" type="checkbox" '+(prefs.sound?'checked':'')+'> เปิดเสียงทั้งหมด</label></div>',[['ตกลง','dismiss'],['คืนค่าเริ่มต้น','mixDefault']]);
+ $('listen').value=previewTune;
+ $('listen').onchange=()=>{previewTune=$('listen').value;updateTune()};
+ $('replay').onclick=()=>{stopTune();updateTune()};
+ $('mixOn').onchange=()=>{prefs.sound=$('mixOn').checked;unlock();applyVolumes();updateTune();save();soundUI()};
+ for(const id of Object.keys(mixLabels)){
+  const el=$(id);
+  if(id==='keyVol'&&!prefs.keySound){el.value=0;$('keyVolOut').textContent='0%'}
+  el.oninput=()=>{
+   prefs[id]=Number(el.value);$(id+'Out').textContent=el.value+'%';
+   if(id==='keyVol')prefs.keySound=prefs.keyVol>0;
+   applyVolumes();updateTune();save()
+  };
+  el.onchange=()=>{if(id==='fxVol')note(440,.17,0,.048,'triangle',920);if(id==='keyVol')keyClick('ก')}
+ }
+ updateTune()
+}
+
 function note(freq,len=.08,delay=0,vol=.035,shape='square',end=freq){
  if(!prefs.sound||!audio)return;
  let a=audio,o=a.createOscillator(),gain=a.createGain(),t=a.currentTime+delay;
  o.type=shape;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(end,t+len);
- gain.gain.setValueAtTime(vol,t);gain.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(gain);gain.connect(a.destination);o.start(t);o.stop(t+len)
+ gain.gain.setValueAtTime(vol,t);gain.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(gain);gain.connect(buses.fx);o.start(t);o.stop(t+len)
 }
 function melody(seq,len=.08){seq.forEach((v,i)=>note(v,len*1.9,i*len,.045,'triangle'))}
 const input=$('type'),targets=$('targets'),dropdown=$('dropdown'),shade=$('shade'),app=$('app');
@@ -847,7 +1104,7 @@ function hint(s='',err=false){
 }
 function banner(text,time=1.8){$('banner').textContent=text;$('banner').hidden=false;announcement=time}
 function reset(){run=null;
- practice=false;bossWins=0;clearBoss();
+ practice=false;bossWins=0;clearBoss();musicResume=null;endingCue="lose";
  recent=[];hp=5;green=healed=pulseTime=0;$('health').classList.remove('recovering');casting=elapsed=score=power=kills=typed=ult=combo=highCombo=flashing=announcement=frost=energy=iceTime=freezes=chains=motion=0;
  oldBest=prefs.best;armed=false;beginWave(1)
 }
@@ -875,7 +1132,7 @@ function beginWave(n){if(run)run.mode=Math.min(run.mode,Math.round(prefs.speed*1
  enemies[i].seconds+=(columns-1-i)*Math.max(1.7,4-(level-1)*.14);
  }
  prefs.maxLevel=Math.max(level,prefs.maxLevel);save();hud();hint();drawFX(0);focus();
- if(n>1&&matchMedia("(pointer:coarse)").matches)input.focus({preventScroll:true});if(n>1)melody([392,523,659,784])
+ if(n>1&&matchMedia("(pointer:coarse)").matches)input.focus({preventScroll:true})
 }
 function finishWave(){
  if(enemies.length||deck.length||hp<=0||phase!=='run')return;
@@ -884,7 +1141,7 @@ function finishWave(){
  $('result').textContent='จบ Wave '+pad(level);
  $('details').textContent='กำจัด '+cleared+' / '+waveSize+' ตัว   •   +'+(score-waveStart)+' คะแนน'+(pulseTime>0?'   •   ฟื้น 1 หัวใจ':'');
  $('next').textContent=(level%4===3?'สู้บอส Wave ':'เริ่ม Wave ')+pad(level+1)+'   (Enter)';
- melody([523,659,784,1047],.12);hud();hint();checkpointUI();focus()
+ endingCue='win';hud();hint();checkpointUI();focus()
 }
 
 function spawn(lane,cat,word,y=-.06){
@@ -989,7 +1246,7 @@ function winWord(enemy){
  const victims=special?[...enemies]:lightning?[enemy,...adjacent(enemy)]:[enemy];
  const ready=[];
  if(special){
- power=0;ult++;prefs.specials++;flashing=-.8;melody([262,330,392,523,660,784,1047,1319,1568],.06);banner('ท่าไม้ตาย!  กำจัด '+victims.length+' ตัว');
+ ultimateBreak();power=0;ult++;prefs.specials++;flashing=-.8;melody([262,330,392,523,660,784,1047,1319,1568],.06);banner('ท่าไม้ตาย!  กำจัด '+victims.length+' ตัว');
  }else{
  if(lightning){armed=false;chains++;note(1300,.32,.08,.065,'sawtooth',48);banner('สายฟ้า!  กำจัด '+victims.length+' ตัว')}
  typed++;combo++;highCombo=Math.max(combo,highCombo);
@@ -1085,7 +1342,7 @@ function keyClick(ch='',delay=0){
   }
   keySamples.set(kind,b)
  }
- const src=a.createBufferSource();src.buffer=keySamples.get(kind);src.connect(a.destination);
+ const src=a.createBufferSource();src.buffer=keySamples.get(kind);src.connect(buses.keys);
  src.start(a.currentTime+delay)
 }
 function typeSound(e){
@@ -1124,13 +1381,14 @@ function update(dt){
  if(e.progress>=1){
  ring(e.cx,e.cy,'#ff5353');eventLog('miss');remove(e);hp--;combo=0;if(!recover()){flashing=.36;note(196,.26,0,.07,'sawtooth',52)}
  if(input.value&&e.word.startsWith(normalize(input.value)))input.value='';
- hud();highlight();if(hp<=0){phase='over';save();melody([392,330,294,196,147],.16);endDialog();break}
+ hud();highlight();if(hp<=0){phase='over';save();endingCue="lose";endDialog();break}
  finishWave()
  }
  }
 }
 let tick=0,paintTime=0;
 function loop(now){
+ updateTune();
  if(!frozen()&&phase!=='over'&&now-paintTime>25){
  const dt=Math.min(.085,(now-paintTime)/1000);paintTime=now;tick+=dt;casting=Math.max(0,casting-dt);
  if(phase==='run')update(dt);
@@ -1320,14 +1578,14 @@ function startBoss(n){
  const round=n/4,rank=Math.min(passages.length-1,round-1),kind=(round-1)%dragons.length;
  const text=chooseVerse(round,rank),song=songs[rank].includes(text),joke=jokes[rank].includes(text);
  let period=Math.ceil(22+text.length*Math.max(.61,1.34-(round-1)*.115));
- boss={text,kind,frames:[0,1,2,3,4,5].map(i=>dragonArt(kind,i)),period,left:period,started:false,anim:0,matched:0,peak:0,hurt:0};
+ boss={text,kind,song,frames:[0,1,2,3,4,5].map(i=>dragonArt(kind,i)),period,left:period,started:false,anim:0,matched:0,peak:0,hurt:0};
  boss.chunks=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('th',{granularity:'grapheme'}).segment(text)].map(x=>[x.index,x.segment]):Array.from(text,(ch,i)=>[i,ch]);
  $('boss').hidden=false;scene.classList.add('bossFight');app.classList.add('fighting');
  $('progress').classList.add('elite');$('bossName').textContent=(song?'♫ คาราโอเกะ':joke?'บอสสายกวน':practice?'ฝึกสู้บอส':'BOSS')+'  •  '+dragons[kind][0];
  $('targetText').classList.toggle('paragraph',text.length>90);
  $('keyhint').textContent='Backspace   แก้ไข　 •　 Esc   หยุดชั่วคราว';
  input.placeholder='พิมพ์ข้อความเพื่อเริ่มสู้กับบอส...';input.setAttribute('aria-label','พิมพ์ข้อความเพื่อปราบบอส');
- refreshBossText();paintBoss();if(song)melody([392,494,587,740,659,587,494,523],.11);else melody([294,220,196,147],.14)
+ refreshBossText();paintBoss();note(160,.32,.02,.045,"triangle",60)
 }
 function bossHud(){
  $('progress').textContent='BOSS';$('progress').title='พิมพ์ให้ครบเพื่อปราบบอส';
@@ -1377,7 +1635,7 @@ function typeBoss(){
  note(860,.09,0,.017,'triangle',510);
  const rect=$('dragonWrap').getBoundingClientRect(),origin=scene.getBoundingClientRect();
  ring(sw/2+Math.random()*48-24,rect.top-origin.top+rect.height*.48,'#ffc85a',9)
- }else note(425+(b.matched%8)*42,.065,0,.022,'triangle');
+ }
  b.peak=b.matched
  }
  if(complete)defeatBoss()
@@ -1391,14 +1649,14 @@ function updateBoss(dt){
  if(!practice&&recover()){flashing=0}
  else{flashing=.52;ring(sw/2,sh*.8,'#ff5d4a',30);note(196,.33,0,.07,'sawtooth',50)}
  hud();
- if(hp<=0){phase='over';melody([392,330,294,196,147],.16);endDialog();return}
+ if(hp<=0){phase='over';endingCue="lose";endDialog();return}
  }
  bossClock()
 }
 function defeatBoss(){
  const b=boss,value=b.text.length*10+250*level;
  casting=.4;flashing=-.8;ring(sw/2,sh*.28,'#ffe992',64);
- if(practice){phase='over';melody([523,659,784,1047],.1);practiceResult(true);return}
+ if(practice){phase='over';endingCue="win";practiceResult(true);return}
  eventLog('boss',b.text.length);bossWins++;prefs.bossWins=(prefs.bossWins||0)+1;score+=value;cleared=1;kills++;prefs.total++;prefs.best=Math.max(prefs.best,score);save();
  const name=dragons[b.kind][0];clearBoss();finishWave();
  $('result').textContent='ปราบ'+name+' สำเร็จ!';
@@ -1508,7 +1766,7 @@ function dismiss(){
 function help(){
  dialog('help','วิธีเล่น',`<div class="paper">
  <p>ใช้แป้นพิมพ์ไทย พิมพ์คำใต้ปีศาจเพื่อโจมตีทันที ถ้าปีศาจถึงพื้นหรือถึงตัวพ่อมดจะเสีย 1 หัวใจ</p>
- <p>Wave แรกมี 6 ตัว ลงมาพร้อมกันไม่เกิน 3 ตัว เมื่อจบแต่ละ Wave กด Enter เมื่อพร้อมไปต่อ คำจะค่อย ๆ ยากขึ้นและปีศาจจะเร็วขึ้น ปรับความเร็วได้ในเมนูตัวเลือก</p>
+ <p>Wave แรกมี 6 ตัว ลงมาพร้อมกันไม่เกิน 3 ตัว เมื่อจบแต่ละ Wave กด Enter เมื่อพร้อมไปต่อ คำจะค่อย ๆ ยากขึ้นและปีศาจจะเร็วขึ้น ปรับความเร็วได้ในเมนูตัวเลือก</p><p>เลือก <b>ตัวเลือก → ปรับระดับเสียง</b> เพื่อลองฟังเพลงและปรับความดังของเพลง เอฟเฟกต์ หรือแป้นพิมพ์แยกกัน</p>
  <p><b>บอสทุก 4 Wave</b> พิมพ์ข้อความให้ครบ รวมเว้นวรรคด้วย ตัวจับเวลาเริ่มเมื่อพิมพ์อักษรแรก ทุกครั้งที่หมดเวลาจะเสีย 1 หัวใจและพิมพ์ต่อจากจุดเดิมได้ เวทโจมตีและแช่แข็งจะเก็บไว้ใช้ใน Wave ปกติ</p><p>เจอบอสสายกวนที่ Wave 4 และบอสคาราโอเกะทุก 8 Wave เลือกแนวข้อความที่อยากลองได้ในเมนูฝึกสู้บอส ท่อนเพลงแต่งใหม่สำหรับเกมนี้</p>
  <div class="flex" style="gap:7px"><span id="healer"></span><span><b style="color:#077128">ฟื้นฟูอัตโนมัติ</b> กำจัดปีศาจสีเขียวครบ 10 ตัวจะได้คืน 1 หัวใจ ถ้าเลือดเต็มจะเก็บไว้ฮีลเมื่อเสียหัวใจครั้งถัดไป</span></div>
  <h2 style="margin-top:10px">พิมพ์ชื่อเวทเมื่อพลังเต็ม</h2>
@@ -1565,8 +1823,10 @@ function action(id){
  case 'new':modal='';shade.hidden=true;showFresh();break;
  case 'restart':if(phase==='run'||phase==='rest')dialog('restart','เริ่มเกมใหม่','<p>เริ่มจาก Wave 1 อีกครั้งไหม? คะแนนรอบนี้จะสิ้นสุดลง</p>',[['เริ่มใหม่','new'],['ยกเลิก','dismiss']]);else action('new');break;
  case 'pause':pause();break;
- case 'keySound':prefs.keySound=!prefs.keySound;save();if(prefs.keySound)keyClick('ก');focus();break;
- case 'sound':prefs.sound=!prefs.sound;save();unlock();note(680);soundUI();focus();break;
+ case 'mixer':mixerDialog();break;
+ case 'mixDefault':Object.assign(prefs,volumeDefaults,{sound:true,keySound:true});save();unlock();applyVolumes();soundUI();mixerDialog();break;
+ case 'keySound':prefs.keySound=!prefs.keySound;if(prefs.keySound&&!prefs.keyVol)prefs.keyVol=80;save();applyVolumes();if(prefs.keySound)keyClick('ก');focus();break;
+ case 'sound':prefs.sound=!prefs.sound;save();unlock();applyVolumes();note(680);soundUI();focus();break;
  case 'next':if(phase==='rest')beginWave(level+1);break;
  case 'screen':toggleScreen();break;
  case 'about':dialog('about','เกี่ยวกับเกม','<i data-icon="hat" data-size="54"></i><h2>Typing Wizard 98</h2><p style="text-align:center">เกมฝึกพิมพ์ภาษาไทย<br>ผจญภัยในโลกเวทมนตร์แบบพิกเซล</p>',[['ตกลง','dismiss']]);break;
@@ -1577,7 +1837,7 @@ function showFresh(){resize();reset()}
 function menu(b){
  let open=b.classList.contains('open');closeMenus();if(open){focus();return}
  let options=b.dataset.menu==='game'?[['เริ่มเกมใหม่','restart'],['หยุดชั่วคราว','pause','Esc'],null,['เกี่ยวกับเกม','about']]:
- [[(prefs.sound?'✓  ':'')+'เสียงทั้งหมด','sound'],[(prefs.keySound?'✓  ':'')+'เสียงแป้นพิมพ์','keySound'],null,...[[.7,'ช้า'],[1,'ปกติ'],[1.4,'เร็ว']].map(([v,s])=>[(prefs.speed===v?'✓  ':'')+'ความเร็ว '+s,'speed'+v])];
+ [['ปรับระดับเสียง…','mixer'],[(prefs.sound?'✓  ':'')+'เสียงทั้งหมด','sound'],[(prefs.keySound?'✓  ':'')+'เสียงแป้นพิมพ์','keySound'],null,...[[.7,'ช้า'],[1,'ปกติ'],[1.4,'เร็ว']].map(([v,s])=>[(prefs.speed===v?'✓  ':'')+'ความเร็ว '+s,'speed'+v])];
  b.classList.add('open');dropdown.style.left=b.offsetLeft+'px';dropdown.hidden=false;
  dropdown.innerHTML=options.map(a=>a?'<button data-do="'+a[1]+'">'+a[0]+'<span>'+(a[2]||'')+'</span></button>':'<hr>').join('')
 }
