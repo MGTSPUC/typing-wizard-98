@@ -234,7 +234,7 @@ input::placeholder{font-size:16px}.entry{padding:1px 8px;gap:6px}
 @container (max-height:265px){#boss{padding-bottom:33cqh}#bossRail{height:7px}#targetText{max-height:18cqh}}
 .bossTop{width:min(520px,63vw);filter:drop-shadow(0 3px #08071d);align-self:end;z-index:2}
 .bossLabel{font-weight:bold;color:#ffe7ac;font-size:clamp(14px,3cqh,21px);display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:5px;text-shadow:2px 2px #28112c}
-#bossLife{font:bold 15px Tahoma;color:white}
+#bossLife{white-space:nowrap;font:bold 15px Tahoma;color:white}
 #bossRail{height:clamp(11px,2.7cqh,19px);background:#230d27;border:2px solid #f1ae7b;outline:2px solid #100d25;padding:2px}
 #bossBar{width:100%;height:100%;background:linear-gradient(#ffb684 0 22%,#ff466e 22% 69%,#c92859 69%);transition:width .15s linear}
 #dragonWrap{width:min(78%,850px);height:100%;position:relative;min-height:0}
@@ -252,7 +252,7 @@ input::placeholder{font-size:16px}.entry{padding:1px 8px;gap:6px}
 #bossTimer.urgent{color:#ff788a}
 #app.fighting .tools{filter:saturate(.45)}
 #app.fighting #entry input{font-size:20px}
-#practiceLevel{width:100%;padding:7px;margin:5px 0 10px}
+#practiceLevel,#practiceStyle{width:100%;padding:7px;margin:5px 0 10px}
 #progress.elite{color:#ffce71;background:#5b1637}
 @media(min-width:1600px){
 .dock{height:63px;grid-template-columns:1fr 1.9fr 1fr}
@@ -700,6 +700,28 @@ const words=[
 'คณิตศาสตร์ ภูมิศาสตร์ ชีววิทยา จักรวาล วิทยาศาสตร์ ฟิสิกส์ ออกซิเจน ระบบนิเวศ สิ่งแวดล้อม ทรัพยากร พันธุกรรม เครื่องมือ มหาสมุทร สมมติฐาน เอกภพ โครงสร้าง ปฏิกิริยา การทดลอง โภชนาการ พจนานุกรม สัญลักษณ์ วิทยานิพนธ์',
 'ปรัชญา สถาปัตยกรรม สังเคราะห์แสง อิเล็กตรอน อุณหพลศาสตร์ พลังงานจลน์ คาร์บอนไดออกไซด์ เทคโนโลยี ชีวเคมี ภูมิคุ้มกัน อนุภาค เศรษฐศาสตร์ มานุษยวิทยา สถิติศาสตร์ ดาราศาสตร์ วิศวกรรมศาสตร์ อารยธรรม พัฒนาการ สรีรวิทยา วิวัฒนาการ อิเล็กทรอนิกส์ จุลชีววิทยา ตรีโกณมิติ ปรากฏการณ์ ธรณีวิทยา อุปสงค์ อุปทาน ปรัชญาดุษฎีบัณฑิต ตรรกศาสตร์ ปัญญาประดิษฐ์ อัตลักษณ์ ภาษาศาสตร์ จิตวิทยา นิเวศวิทยา คณิตวิเคราะห์ ทัศนศาสตร์ โครโมโซม องค์ประกอบ มหาวิทยาลัย บุคลิกภาพ บรรณานุกรม ปฏิสัมพันธ์ ประวัติศาสตร์ จุลทรรศน์ อัลกอริทึม สมมาตร แรงโน้มถ่วง พลศาสตร์ ประจุไฟฟ้า'
 ]].map(tiers=>tiers.map(list=>list.split(' ')));
+// Append bonus words after the original tiers so in-progress games keep their word IDs.
+const banter={
+ 0:[
+  'อ้าว เอ้า หิว ง่วง งง อึ้ง โอ๊ย จ้า แหม แง อุ๊ย เขิน ขิง แกง ตึง จึ้ง แป้ก ปัง เป๊ะ บ้ง',
+  'เอาดีดิ เกินไป ไหวไหม ว่าไงนะ แกเอ๊ย หิวอีก อะไรนะ ใจเย็น ขออีกที อย่าหาทำ เอาที่สบายใจ ฝันไปเถอะ ยอมแล้ว ขอนอนต่อ พักก่อน รอดเฉย รู้ทัน โดนแกง',
+  'ใครถามก่อน กี่โมงแล้ว ถึงไหนแล้ว รอแป๊บเดียว เกือบหล่อแล้ว กลับมานะเงินเดือน ค่อยผอมพรุ่งนี้ ขำจนปวดท้อง บอกแล้วว่าอย่า เชื่อก็บ้าแล้ว ซื้อหนึ่งแถมหนี้ ขอชิมคำเดียว หิวจนตาลาย ไม่น่าเปิดดูเลย',
+  'หลักฐานคาตา สติอยู่ไหนก่อน บัญชีเหลือศูนย์ กะเพราไม่ใส่ถั่ว ขออนุญาตงง เกือบเป็นคนดี สิ้นเดือนเหมือนสิ้นใจ ปาฏิหาริย์มีจริง เหนื่อยทิพย์ อย่ามาเนียน เงินหายปริศนา ลืมรหัสผ่านอีกแล้ว'
+ ],
+ 3:[
+  'ลา หยุด ด่วน แก้ จบ พัก ว่าง ผ่าน รอด โอน บรีฟ สาย',
+  'ขอเลื่อน รับทราบ ยังไหว เลิกยัง ลืมเซฟ ขอไฟล์ แก้อีก รอโอน ประชุมอีก ไมค์ปิด งานเข้า ขอลากิจ พักเที่ยง',
+  'แป๊บเดียวครับ ขอแก้นิดเดียว เอาแบบแรก ลืมแนบไฟล์ ส่งตั้งแต่เมื่อวาน ยังไม่เลิกงาน อยู่ในลิฟต์ ขอกาแฟก่อน เดี๋ยวตามให้ ไม่ได้ยินครับ ขอปิดกล้อง ขอวันหยุดคืน',
+  'ด่วนที่สุดในโลก ขออนุมัติลาพักร้อน แก้ครั้งสุดท้าย ประชุมสรุปประชุม งบประมาณหมด ขอรายละเอียดเพิ่ม ไฟล์สุดท้ายจริง รับทราบแต่ไม่เข้าใจ นัดใหม่อีกรอบ รบกวนเร่งนิดนึง'
+ ]
+};
+for(const [cat,tiers] of Object.entries(banter)){
+ const seen=new Set(words[cat].flat());
+ banter[cat]=tiers.map(row=>row.split(' ').filter(w=>!seen.has(w)&&seen.add(w)));
+ words[cat].push(banter[cat].flat());
+}
+let quipsLeft=0;
+
 const spell='ท่าไม้ตาย';
 const iceWord='แช่แข็ง',boltWord='สายฟ้า';
 function shuffle(a){
@@ -725,13 +747,18 @@ function pick(cat){
  if(tier>=2&&Math.random()<.15)tier--
  }
  let safe=w=>![...enemies.map(e=>e.word),spell,iceWord,boltWord].some(v=>v.startsWith(w)||w.startsWith(v));
+ if(quipsLeft>0&&banter[cat]){
+ const maxLen=level===1?4:level===2?5:[5,9,14,18][tier];
+ const picks=banter[cat][tier].filter(w=>w.length<=maxLen&&safe(w)&&!recent.includes(w));
+ if(picks.length){quipsLeft--;return picks[Math.floor(Math.random()*picks.length)]}
+ }
  const base=words[cat][tier].filter(safe),short=base.filter(w=>w.length<=(level===1?4:level===2?5:100));
  const pool=short.length?short:base,unused=pool.filter(w=>!recent.includes(w));
  const list=unused.length?unused:pool;
  return list[Math.floor(Math.random()*list.length)]||words[cat].flat().find(safe)
 }
 
-let prefs={best:0,rounds:0,total:0,maxLevel:1,specials:0,sound:true,speed:1};
+let prefs={best:0,rounds:0,total:0,maxLevel:1,specials:0,sound:true,keySound:true,speed:1};
 try{let saved=JSON.parse(localStorage.getItem('typingWizard98-v1'));if(saved)Object.assign(prefs,saved)}catch{}
 function save(){try{localStorage.setItem('typingWizard98-v1',JSON.stringify(prefs))}catch{}}
 let audio;
@@ -831,7 +858,7 @@ function travelTime(word){
 function delay(){return Math.max(2,5.8-(level-1)*.23)}
 function beginWave(n){if(run)run.mode=Math.min(run.mode,Math.round(prefs.speed*10));
  clearBoss();
- refill=0;phase=n===1?'ready':'run';level=n;columns=lanes();deck=deckFor(n);waveSize=deck.length;cleared=0;waveStart=score;spawnIn=delay();
+ refill=0;phase=n===1?'ready':'run';level=n;columns=lanes();deck=deckFor(n);quipsLeft=n===1?1:n<6?2:3;waveSize=deck.length;cleared=0;waveStart=score;spawnIn=delay();
  enemies=[];particles=[];shots=[];targets.replaceChildren();input.value='';input.disabled=false;input.placeholder=n===1?'พิมพ์คำใต้ปีศาจเพื่อเริ่มเกม...':'พิมพ์คำใต้ปีศาจหรือชื่อเวท...';
  $('rest').hidden=$('banner').hidden=true;announcement=0;
  if(n%4===0){
@@ -1037,8 +1064,42 @@ function onType(){
  }
  let e=enemies.find(e=>e.word===v);
  if(e)winWord(e);
- else{highlight();note(540+v.length*32,.04,0,.013,'triangle')}
+ else highlight()
 }
+// A short switch impact, wooden case resonance and a lighter release click.
+const keySamples=new Map();
+function keyClick(ch='',delay=0){
+ if(!prefs.sound||!prefs.keySound||!audio||!audio.createBufferSource)return;
+ const kind=ch===' '?4:ch==='Backspace'?5:Math.floor(Math.random()*4);
+ const a=audio,sr=a.sampleRate;
+ if(!keySamples.has(kind)){
+  const b=a.createBuffer(1,Math.ceil(.068*sr),sr),out=b.getChannelData(0);
+  const hz=[398,430,460,491,258,330][kind],tau=2*Math.PI;
+  let prev=0;
+  for(let i=0;i<out.length;i++){
+   const t=i/sr,r=t-.022,noise=Math.random()*2-1;
+   const body=.046*Math.sin(tau*hz*t)*Math.exp(-113*t)+.019*Math.sin(tau*hz*2.37*t)*Math.exp(-190*t);
+   const hit=.061*(noise-prev*.63)*Math.exp(-650*t)+.022*Math.sin(tau*2370*t)*Math.exp(-415*t);
+   const release=r>0?(.019*noise+.013*Math.sin(tau*965*r))*Math.exp(-275*r):0;
+   out[i]=(body+hit+release)*Math.min(1,t*4600);prev=noise
+  }
+  keySamples.set(kind,b)
+ }
+ const src=a.createBufferSource();src.buffer=keySamples.get(kind);src.connect(a.destination);
+ src.start(a.currentTime+delay)
+}
+function typeSound(e){
+ if(frozen()||phase==='over'||phase==='rest'||!prefs.keySound||!prefs.sound)return;
+ unlock();
+ if(e.inputType?.startsWith('delete')){keyClick('Backspace');return}
+ if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop')return;
+ const chars=Array.from(e.data??input.value.slice(-1));
+ if(e.isComposing||composing){if(chars.length)keyClick(chars.at(-1));return}
+ if(e.inputType==='insertFromComposition')return;
+ chars.slice(0,6).forEach((c,i)=>keyClick(c,i*.028))
+}
+input.addEventListener('input',typeSound);
+
 let composing=false;
 input.addEventListener('compositionstart',()=>composing=true);
 input.addEventListener('compositionend',()=>{composing=false;onType()});
@@ -1182,7 +1243,74 @@ const passages=[
  'การอนุรักษ์ความหลากหลายทางชีวภาพจำเป็นต้องอาศัยความร่วมมือระหว่างนักวิทยาศาสตร์และชุมชนท้องถิ่น ผู้ที่อาศัยอยู่ใกล้ผืนป่ามักสังเกตเห็นความเปลี่ยนแปลงของระบบนิเวศได้อย่างรวดเร็ว เมื่อผสานความรู้จากประสบการณ์เข้ากับข้อมูลที่เก็บรวบรวมอย่างเป็นระบบ ทุกฝ่ายจึงสามารถวางแผนฟื้นฟูแหล่งที่อยู่อาศัยของสัตว์ป่าได้อย่างเหมาะสม'
  ]
 ];
-const fightLabels=['ประโยคแรก','ประโยคซับซ้อน','ประโยคยาว','ย่อหน้าสั้น','ย่อหน้ายาว','ย่อหน้าวิชาการ'];
+// New dialogue and original karaoke verses. Familiar song titles are used as wordplay.
+const jokes=[
+ [
+ 'บอกแม่ว่าใกล้ถึงแล้ว ตอนนี้ใกล้ถึงห้องน้ำ',
+ 'ตั้งใจจะนอนเร็ว เผลออีกทีนกเริ่มร้องแล้ว',
+ 'ขอชิมคำเดียวได้ไหม แล้วทำไมถือช้อนกลางมา',
+ 'พ่อมดหายตัวได้ แต่หนีคนทวงเงินไม่เคยพ้น',
+ 'มังกรบอกว่าไม่เผ็ด แล้วไฟที่ออกปากคืออะไร',
+ 'เมื่อกี้ใครเรียกคนหล่อ อ๋อ นึกว่าเรียกเรา'
+ ],[
+ 'เพื่อนบอกว่าออกมาแล้ว เราเลยถามว่าออกจากบ้านเหรอ มันบอกว่าออกจากห้องน้ำ',
+ 'หัวหน้าบอกขอแก้อีกนิดเดียว เราเลยเปิดไฟล์ใหม่แล้วตั้งชื่อว่าเอาอีกแล้วนะ',
+ 'หมอดูบอกว่าเนื้อคู่จะมาจากทางไกล ตอนนี้มีแต่คนส่งของโทรมาถามว่าบ้านอยู่ไหน',
+ 'พ่อมดร่ายคาถาเรียกเงินเข้ากระเป๋า เสียงโทรศัพท์ก็ดังขึ้น แม่ขอยืมสองร้อย'
+ ],[
+ 'เมื่อคืนฉันตั้งนาฬิกาปลุกไว้หกรอบ เช้ามาแม่ถามว่าตื่นตั้งแต่เสียงแรกเลยเหรอ ฉันบอกว่าเปล่า แม่ตอบว่าแม่เนี่ยตื่นตั้งแต่เสียงแรก',
+ 'มังกรยื่นใบสมัครงานให้พ่อมด พ่อมดถามว่ามีความสามารถพิเศษอะไรบ้าง มังกรพ่นไฟใส่กระดาษจนเป็นเถ้าแล้วตอบว่าทำลายเอกสารครับ',
+ 'วันนี้ร้านข้าวถามว่าเอาเหมือนเดิมไหม เราพยักหน้าทั้งที่เพิ่งมาครั้งแรก อยากรู้เหมือนกันว่าปกติเรากินอะไร สรุปว่าอร่อยดี'
+ ],[
+ 'ตอนเด็กฉันเคยคิดว่าถ้ามีเงินเดือนเป็นของตัวเองจะซื้อขนมให้เต็มตู้เย็น พอเงินเดือนก้อนแรกเข้าจริงก็รีบพาแม่ไปห้าง พอกลับถึงบ้านแม่ถามว่าทำไมไม่ซื้อขนม ฉันชี้ไปที่กล่องใบใหญ่แล้วบอกว่าต้องซื้อตู้เย็นก่อน',
+ 'เพื่อนชวนไปวิ่งตอนตีห้า ฉันตื่นตั้งแต่ตีสี่ครึ่งเพื่อแต่งตัวและผูกเชือกรองเท้ารอ พอถึงเวลานัดเพื่อนส่งข้อความมาว่าฝนตกหนักมาก ขอเลื่อนไปวันอื่นได้ไหม ฉันเลยเดินไปเปิดก๊อกน้ำให้ดังขึ้นอีกนิดแล้วอัดเสียงส่งกลับไป'
+ ],[
+ 'หลังการประชุมเรื่องการลดจำนวนครั้งในการประชุมผ่านไปสองชั่วโมง ประธานขอให้ทุกคนเสนอความคิดเห็นเพิ่มเติม พนักงานใหม่ยกมือขึ้นถามว่าเราส่งเรื่องนี้ทางอีเมลได้ไหม ทั้งห้องปรบมือให้เขาอย่างพร้อมเพรียง ก่อนที่ประธานจะนัดประชุมอีกครั้งเพื่อหารือเรื่องการใช้อีเมล',
+ 'แม่โทรมาบอกว่าคอมพิวเตอร์ที่บ้านพังอีกแล้ว ฉันถามว่าเมื่อกี้แม่กดอะไรไปบ้าง แม่ยืนยันว่าไม่ได้แตะอะไรเลยนอกจากปุ่มเปิดเครื่อง ฉันจึงขอให้แม่ถ่ายรูปหน้าจอส่งมาให้ดู สักพักก็มีรูปแมวตัวหนึ่งนอนแผ่เต็มแป้นพิมพ์ พร้อมข้อความว่าแม่ว่าเราน่าจะเจอช่างแล้ว'
+ ],[
+ 'คณะกรรมการหมู่บ้านมีมติเป็นเอกฉันท์ให้ติดตั้งกล้องวงจรปิดเพื่อสืบหาบุคคลที่นำขยะมาวางผิดเวลา หลังจากตรวจสอบภาพบันทึกย้อนหลังอย่างละเอียด เจ้าหน้าที่พบชายสวมหมวกเดินออกจากบ้านประธานทุกคืนเวลาสี่ทุ่ม เมื่อได้รับเชิญมาให้คำชี้แจง ประธานขออนุญาตชมภาพซ้ำอีกครั้ง ก่อนหันไปถามภรรยาเบา ๆ ว่าเสื้อตัวนี้เราซื้อมาเท่าไร ทำไมใส่แล้วดูอ้วนจัง',
+ 'นักวิจัยออกแบบการทดลองเพื่อศึกษาความสัมพันธ์ระหว่างเสียงเปิดซองขนมกับความเร็วในการเคลื่อนที่ของแมวบ้าน โดยติดตั้งอุปกรณ์บันทึกภาพไว้ตลอดแนวทางเดินและกำหนดให้ผู้ช่วยเปิดซองขนมในเวลาเดียวกันทุกวัน ผลการทดลองในสัปดาห์แรกพบว่าแมวมาถึงจุดหมายก่อนเกิดเสียงเสมอ เมื่อตรวจสอบภาพย้อนหลังจึงพบว่าแมวนั่งรออยู่บนโต๊ะตั้งแต่ผู้ช่วยหยิบเสื้อกาวน์'
+ ]
+];
+const songs=[
+ [
+ 'เธอบอกขอที่ว่าง ฉันเลยขยับไปนั่งข้างคนขับ',
+ 'แฟนจ๋า รับสายที เหรียญสุดท้ายจะหมดแล้วคนดี',
+ 'รักเธอเต็มสองหน้าเทป แต่เธอไม่มีเครื่องเล่น',
+ 'อยากเล่นของสูง เลยขึ้นไปร้องเพลงบนดาดฟ้า'
+ ],[
+ 'เธอขอที่ว่าง ฉันก็เว้นให้ครึ่งคันรถเมล์ พอถึงป้ายหน้าเธอลงไปกับเขาเฉยเลย',
+ 'ใจมันซมซาน เดินผ่านตู้เพลงเก่า หยอดเหรียญฟังเรื่องของเรา ดันได้เพลงงานบวช',
+ 'เพจเจอร์ดังทีไร ใจฉันก็เต้นแรงทุกที พอเปิดอ่านดูอีกที แม่บอกให้ซื้อผักชี',
+ 'ดีเจครับฝากเพลงนี้ให้คนที่ผมแอบรัก ถ้าเขาโทรกลับมา อย่าบอกนะครับว่าผมรอสาย'
+ ],[
+ 'กรอเทปกลับไปตรงคำว่ารัก อยากฟังอีกสักครั้งให้ชื่นใจ ดินสอหมุนไปจนแทบหมดแท่ง เพิ่งรู้ว่าเสียงที่แทรกเข้ามาคือพ่อเรียกไปล้างจาน',
+ 'รอสายเธอทั้งคืนจนฟ้าสาง เธอว่าทำไมโทรหาไม่เคยว่าง ฉันก็เพิ่งรู้ตอนเดินผ่านห้องน้อง ว่ามันต่อเน็ตเล่นเกมมาตั้งแต่สองทุ่ม'
+ ],[
+ 'เขียนชื่อเธอลงบนแผ่นซีดี เลือกเพลงรักที่ดีที่สุดเท่าที่มี ฝากเพื่อนสนิทเอาไปให้ถึงมือ เย็นวันนั้นเธอโทรมาหา บอกว่าชอบมากเลยนะ ฉันหลับตาฟังเสียงหวาน แล้วเธอก็ถามว่าเพื่อนคนนั้นชื่ออะไร',
+ 'ถ้าเธอได้ยินเพลงนี้ตอนรถติด ลองมองกระจกข้างอีกนิดจะเห็นฉัน คนที่โบกมือให้เธอมาตั้งนาน คนที่เคยไปส่งเธอทุกวัน อย่าเพิ่งยิ้มแล้วขับผ่านไป กระโปรงเธอยังติดอยู่ที่ประตูรถ'
+ ],[
+ 'คืนวันศุกร์ที่ร้านคาราโอเกะเจ้าเก่า เราแย่งกันกดเพลงเศร้าทั้งที่ไม่มีใครเสียใจ เธอร้องผิดคีย์ฉันก็ยังร้องตาม เธอจำท่อนไหนไม่ได้ฉันก็ทำเป็นลืม วันนี้กลับมานั่งที่เดิมอีกครั้ง ฉันร้องได้ทุกคำตั้งแต่ต้นจนจบ แต่ไม่มีใครแย่งไมค์ไปจากมือฉันเลย',
+ 'ฉันยังจำเบอร์บ้านเธอได้ขึ้นใจ จำเสียงคุณพ่อที่ถามว่าใครโทรมา จำได้ว่าต้องวางหูตอนสามทุ่มตรง ก่อนที่ค่าโทรศัพท์จะฟ้องแม่ของฉัน ผ่านมาตั้งกี่ฤดูแล้วนะคนดี วันนี้ฉันรวบรวมความกล้าโทรไปอีกที เสียงปลายสายถามว่าจะรับพิซซ่าหน้าอะไร'
+ ],[
+ 'ร้านเทปตรงหัวมุมกลายเป็นร้านกาแฟไปแล้ว แต่ตรงที่เธอเคยยืนฟังเพลงยังมีหน้าต่างบานเดิม ฉันสั่งกาแฟมาสองแก้วแล้วนั่งรอฝนซา เพลงที่เราเคยแย่งกันร้องดังขึ้นมาพอดี ฉันเผลอเว้นท่อนของเธอไว้เหมือนเมื่อก่อน แล้วก็มีเสียงร้องผิดคีย์ดังมาจากข้างหลัง พอหันไปเธอก็ยิ้มแล้วถามว่า ผ่านมาตั้งยี่สิบปี ยังจำท่อนนี้ไม่ได้อีกเหรอ',
+ 'เธอส่งข้อความมาถามว่ายังเก็บม้วนเทปของเราไว้ไหม ฉันรื้อกล่องเก่าอยู่ครึ่งคืนจนเจอลายมือของเธอบนปกสีฟ้า พอเพลงสุดท้ายจบลงก็มีเสียงหัวเราะเบา ๆ ตามด้วยเสียงเธอนับหนึ่งสองสาม แล้วเราสองคนก็ร้องเพลงที่แต่งกันเองในห้องเรียน วันนั้นเราตั้งใจจะลบทิ้งเพราะร้องเพี้ยนทั้งคู่ วันนี้ฉันดีใจเหลือเกินที่ตอนนั้นเราหาปุ่มอัดเสียงไม่เจอ'
+ ]
+];
+const classic=passages.map(row=>row.slice());
+passages.forEach((row,i)=>row.push(...jokes[i],...songs[i]));
+let practiceStyle='mix';
+const previousVerse=new Map();
+function chooseVerse(round,rank){
+ const theme=practice?practiceStyle:round===1?'joke':round%2===0?'song':'mix';
+ const pool=({joke:jokes,song:songs,classic,mix:passages})[theme][rank];
+ const choices=pool.filter(line=>line!==previousVerse.get(rank));
+ const line=choices[Math.floor(Math.random()*choices.length)];
+ previousVerse.set(rank,line);
+ return line
+}
+
+const fightLabels=['ประโยคแรก','ประโยคซับซ้อน','ประโยคยาว','ย่อหน้าสั้น','ย่อหน้ายาว','ย่อหน้าขั้นสูง'];
 function clearBoss(){
  boss=null;$('boss').hidden=true;scene.classList.remove('bossFight');app.classList.remove('fighting');
  $('progress').classList.remove('elite');$('type').setAttribute('aria-label','พิมพ์คำใต้ปีศาจ');
@@ -1190,16 +1318,16 @@ function clearBoss(){
 }
 function startBoss(n){
  const round=n/4,rank=Math.min(passages.length-1,round-1),kind=(round-1)%dragons.length;
- let options=passages[rank],text=options[Math.floor(Math.random()*options.length)];
+ const text=chooseVerse(round,rank),song=songs[rank].includes(text),joke=jokes[rank].includes(text);
  let period=Math.ceil(22+text.length*Math.max(.61,1.34-(round-1)*.115));
  boss={text,kind,frames:[0,1,2,3,4,5].map(i=>dragonArt(kind,i)),period,left:period,started:false,anim:0,matched:0,peak:0,hurt:0};
  boss.chunks=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('th',{granularity:'grapheme'}).segment(text)].map(x=>[x.index,x.segment]):Array.from(text,(ch,i)=>[i,ch]);
  $('boss').hidden=false;scene.classList.add('bossFight');app.classList.add('fighting');
- $('progress').classList.add('elite');$('bossName').textContent=(practice?'ฝึกสู้บอส':'BOSS')+'  •  '+dragons[kind][0];
+ $('progress').classList.add('elite');$('bossName').textContent=(song?'♫ คาราโอเกะ':joke?'บอสสายกวน':practice?'ฝึกสู้บอส':'BOSS')+'  •  '+dragons[kind][0];
  $('targetText').classList.toggle('paragraph',text.length>90);
  $('keyhint').textContent='Backspace   แก้ไข　 •　 Esc   หยุดชั่วคราว';
  input.placeholder='พิมพ์ข้อความเพื่อเริ่มสู้กับบอส...';input.setAttribute('aria-label','พิมพ์ข้อความเพื่อปราบบอส');
- refreshBossText();paintBoss();melody([294,220,196,147],.14)
+ refreshBossText();paintBoss();if(song)melody([392,494,587,740,659,587,494,523],.11);else melody([294,220,196,147],.14)
 }
 function bossHud(){
  $('progress').textContent='BOSS';$('progress').title='พิมพ์ให้ครบเพื่อปราบบอส';
@@ -1278,9 +1406,10 @@ function defeatBoss(){
 }
 function choosePractice(){
  if(phase!=='ready')return;
- dialog('practice','ฝึกสู้บอส','<h2>เลือกระดับที่ต้องการฝึก</h2><div class="paper"><label for="practiceLevel">ข้อความที่ใช้ต่อสู้</label><select id="practiceLevel">'+fightLabels.map((label,i)=>'<option value="'+((i+1)*4)+'">Wave '+pad((i+1)*4)+'  •  '+label+'</option>').join('')+'</select><p>พิมพ์ตามข้อความให้ครบ รวมช่องว่างด้วย เวลาเริ่มเดินเมื่อพิมพ์ตัวแรก</p><small>รอบฝึกจะไม่บันทึกคะแนนหรือสถิติ</small></div>',[['เริ่มฝึก','tryBoss'],['ยกเลิก','dismiss']])
+ dialog('practice','ฝึกสู้บอส','<h2>เลือกระดับที่ต้องการฝึก</h2><div class="paper"><label for="practiceLevel">ข้อความที่ใช้ต่อสู้</label><select id="practiceLevel">'+fightLabels.map((label,i)=>'<option value="'+((i+1)*4)+'">Wave '+pad((i+1)*4)+'  •  '+label+'</option>').join('')+'</select><label for="practiceStyle">แนวข้อความ</label><select id="practiceStyle"><option value="mix">สุ่มทุกแนว</option><option value="joke">บอสสายกวน</option><option value="song">คาราโอเกะยุค 90–2000 (แต่งใหม่)</option><option value="classic">บทดั้งเดิม</option></select><p>พิมพ์ตามข้อความให้ครบ รวมช่องว่างด้วย เวลาเริ่มเดินเมื่อพิมพ์ตัวแรก</p><small>รอบฝึกจะไม่บันทึกคะแนนหรือสถิติ</small></div>',[['เริ่มฝึก','tryBoss'],['ยกเลิก','dismiss']])
 }
 function launchPractice(n=Number($('practiceLevel').value)){
+ if(modal==='practice')practiceStyle=$('practiceStyle').value;
  modal='';shade.hidden=true;hp=5;elapsed=flashing=casting=0;practice=true;beginWave(n)
 }
 function practiceResult(victory){
@@ -1380,7 +1509,7 @@ function help(){
  dialog('help','วิธีเล่น',`<div class="paper">
  <p>ใช้แป้นพิมพ์ไทย พิมพ์คำใต้ปีศาจเพื่อโจมตีทันที ถ้าปีศาจถึงพื้นหรือถึงตัวพ่อมดจะเสีย 1 หัวใจ</p>
  <p>Wave แรกมี 6 ตัว ลงมาพร้อมกันไม่เกิน 3 ตัว เมื่อจบแต่ละ Wave กด Enter เมื่อพร้อมไปต่อ คำจะค่อย ๆ ยากขึ้นและปีศาจจะเร็วขึ้น ปรับความเร็วได้ในเมนูตัวเลือก</p>
- <p><b>บอสทุก 4 Wave</b> พิมพ์ข้อความให้ครบ รวมเว้นวรรคด้วย ตัวจับเวลาเริ่มเมื่อพิมพ์อักษรแรก ทุกครั้งที่หมดเวลาจะเสีย 1 หัวใจและพิมพ์ต่อจากจุดเดิมได้ เวทโจมตีและแช่แข็งจะเก็บไว้ใช้ใน Wave ปกติ</p>
+ <p><b>บอสทุก 4 Wave</b> พิมพ์ข้อความให้ครบ รวมเว้นวรรคด้วย ตัวจับเวลาเริ่มเมื่อพิมพ์อักษรแรก ทุกครั้งที่หมดเวลาจะเสีย 1 หัวใจและพิมพ์ต่อจากจุดเดิมได้ เวทโจมตีและแช่แข็งจะเก็บไว้ใช้ใน Wave ปกติ</p><p>เจอบอสสายกวนที่ Wave 4 และบอสคาราโอเกะทุก 8 Wave เลือกแนวข้อความที่อยากลองได้ในเมนูฝึกสู้บอส ท่อนเพลงแต่งใหม่สำหรับเกมนี้</p>
  <div class="flex" style="gap:7px"><span id="healer"></span><span><b style="color:#077128">ฟื้นฟูอัตโนมัติ</b> กำจัดปีศาจสีเขียวครบ 10 ตัวจะได้คืน 1 หัวใจ ถ้าเลือดเต็มจะเก็บไว้ฮีลเมื่อเสียหัวใจครั้งถัดไป</span></div>
  <h2 style="margin-top:10px">พิมพ์ชื่อเวทเมื่อพลังเต็ม</h2>
  <div class="guide">
@@ -1436,6 +1565,7 @@ function action(id){
  case 'new':modal='';shade.hidden=true;showFresh();break;
  case 'restart':if(phase==='run'||phase==='rest')dialog('restart','เริ่มเกมใหม่','<p>เริ่มจาก Wave 1 อีกครั้งไหม? คะแนนรอบนี้จะสิ้นสุดลง</p>',[['เริ่มใหม่','new'],['ยกเลิก','dismiss']]);else action('new');break;
  case 'pause':pause();break;
+ case 'keySound':prefs.keySound=!prefs.keySound;save();if(prefs.keySound)keyClick('ก');focus();break;
  case 'sound':prefs.sound=!prefs.sound;save();unlock();note(680);soundUI();focus();break;
  case 'next':if(phase==='rest')beginWave(level+1);break;
  case 'screen':toggleScreen();break;
@@ -1447,7 +1577,7 @@ function showFresh(){resize();reset()}
 function menu(b){
  let open=b.classList.contains('open');closeMenus();if(open){focus();return}
  let options=b.dataset.menu==='game'?[['เริ่มเกมใหม่','restart'],['หยุดชั่วคราว','pause','Esc'],null,['เกี่ยวกับเกม','about']]:
- [[(prefs.sound?'✓  ':'')+'เสียงเอฟเฟกต์','sound'],null,...[[.7,'ช้า'],[1,'ปกติ'],[1.4,'เร็ว']].map(([v,s])=>[(prefs.speed===v?'✓  ':'')+'ความเร็ว '+s,'speed'+v])];
+ [[(prefs.sound?'✓  ':'')+'เสียงทั้งหมด','sound'],[(prefs.keySound?'✓  ':'')+'เสียงแป้นพิมพ์','keySound'],null,...[[.7,'ช้า'],[1,'ปกติ'],[1.4,'เร็ว']].map(([v,s])=>[(prefs.speed===v?'✓  ':'')+'ความเร็ว '+s,'speed'+v])];
  b.classList.add('open');dropdown.style.left=b.offsetLeft+'px';dropdown.hidden=false;
  dropdown.innerHTML=options.map(a=>a?'<button data-do="'+a[1]+'">'+a[0]+'<span>'+(a[2]||'')+'</span></button>':'<hr>').join('')
 }
